@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.box {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 72px;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-text-sub);
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  text-align: center;
+}
+

@@ -1,0 +1,91 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--color-bg);
+}
+
+.content {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 24px;
+  padding: 72px 24px 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  word-break: keep-all;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-title-xl);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  margin: 0;
+  font-size: var(--fs-button);
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-text-sub);
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+}
+
+.input::placeholder {
+  color: var(--color-text-sub);
+  opacity: 1;
+}
+
+
+.help {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 28px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-line);
+}
+
+.footnote {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  text-align: center;
+  word-break: keep-all;
+}

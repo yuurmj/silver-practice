@@ -1,0 +1,36 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  line-height: var(--lh);
+  cursor: pointer;
+}
+
+.full {
+  width: 100%;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.secondary {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+/* 비활성: Figma 버튼 유형=비활성 */
+.button:disabled {
+  background: var(--color-bg);
+  border-color: var(--color-line);
+  color: var(--color-text-sub);
+  cursor: not-allowed;
+}
