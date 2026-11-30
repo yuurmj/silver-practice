@@ -1,0 +1,102 @@
+.stage {
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.phone {
+  max-width: 430px;
+}
+
+.tablet {
+  max-width: 768px;
+}
+
+/*
+ * PC(마우스) 화면: 키오스크 화면 둘레에 유리 베젤.
+ * - 화면(.screen)은 불투명해서 글자 대비(NFR-06)에 영향이 없다.
+ * - 베젤(.frame)만 반투명 유리로, 뒤의 부드러운 빛 번짐이 흐려져 비쳐 보인다.
+ * - 스크롤은 브라우저 창이 맡는다.
+ */
+@media (min-width: 700px) and (pointer: fine) {
+  .stage {
+    align-items: flex-start;
+    padding: 24px;
+    background:
+      /* 전체 바탕의 은은한 번짐 */
+      radial-gradient(60vmax 60vmax at 10% 10%, rgba(157, 180, 138, 0.35), transparent 62%),
+      radial-gradient(55vmax 55vmax at 92% 92%, rgba(214, 190, 150, 0.5), transparent 62%),
+      #ece5d6;
+    background-attachment: fixed;
+  }
+
+  .phone {
+    max-width: 454px;
+  }
+
+  .tablet {
+    max-width: 792px;
+  }
+
+  .frame {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100dvh - 48px);
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 44px;
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14)) padding-box,
+      linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0.12) 36%,
+          rgba(255, 255, 255, 0.1) 64%,
+          rgba(255, 255, 255, 0.75)
+        )
+        border-box;
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      0 40px 90px -28px rgba(42, 42, 36, 0.38),
+      0 14px 34px -14px rgba(79, 107, 63, 0.32),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.4);
+  }
+
+  /* 유리 윗부분에 스치는 빛 */
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 55% at 14% 0%, rgba(255, 255, 255, 0.5), transparent 60%);
+    pointer-events: none;
+  }
+
+  .screen {
+    position: relative;
+    z-index: 1;
+    overflow: clip;
+    background: var(--color-bg);
+    border-radius: 32px;
+    box-shadow:
+      0 0 0 1px rgba(42, 42, 36, 0.08),
+      0 2px 10px rgba(42, 42, 36, 0.08);
+  }
+}

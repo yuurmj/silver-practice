@@ -1,0 +1,125 @@
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 116px;
+  padding: 12px 12px 4px 24px;
+}
+
+/* 블록 사이는 32px, 블록 안은 4~16px로 묶어서 같은 덩어리가 한눈에 보이게 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 16px 24px 32px;
+  word-break: keep-all;
+}
+
+.greeting {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+/* 선생님이 내 주신 연습 */
+.assignment {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: var(--color-primary);
+  border-radius: 20px;
+  color: #fff;
+}
+
+.assignmentLabel {
+  margin: 0;
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.assignmentTitle {
+  margin: 4px 0 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.assignmentSummary {
+  margin-top: 12px;
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.assignmentSummary p {
+  margin: 0;
+}
+
+.assignmentButton {
+  margin-top: 24px;
+}
+
+/* 다시 연습할 단계, 다른 연습 */
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.sectionText {
+  margin: 8px 0 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.sectionButton {
+  margin-top: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--color-surface-soft);
+  border: 0;
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowName {
+  font-size: var(--fs-title-md);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.rowSub {
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}

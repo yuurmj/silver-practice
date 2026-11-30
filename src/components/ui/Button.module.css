@@ -2,6 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-width: 120px;
   min-height: 56px;
   padding: 0 24px;
@@ -22,8 +23,23 @@
   color: #fff;
 }
 
+.inverse {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
 .secondary {
   background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+/* 텍스트 버튼: 배경 없이 글자만 */
+.text {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: transparent;
   color: var(--color-text);
 }
 
