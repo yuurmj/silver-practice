@@ -9,7 +9,7 @@
 html {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  line-height: var(--lh);
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
@@ -20,8 +20,13 @@ body {
   min-width: 360px; /* NFR-15: 360~1280px */
 }
 
-button {
+button,
+input {
   font: inherit;
-  min-height: var(--touch-min);
-  min-width: var(--touch-min);
+}
+
+/* 키보드로 이동할 때 현재 위치가 잘 보이도록 */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
