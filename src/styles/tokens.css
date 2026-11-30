@@ -1,0 +1,35 @@
+/* Figma "00 스타일" 디자인 토큰 (파일: lRbIwuLw7Fy1432hlh6F6W) */
+:root {
+  /* 색 */
+  --color-text: #2a2a24; /* 글자/기본 */
+  --color-text-sub: #6e6a60; /* 글자/보조 */
+  --color-bg: #faf7f2; /* 배경/바탕 */
+  --color-surface: #ffffff; /* 배경/카드 */
+  --color-surface-soft: #f1ede5; /* 배경/연한면 */
+  --color-line: #e6e1d7; /* 선/기본 */
+  --color-primary: #4f6b3f; /* 주요/기본 */
+  --color-accent: #6b4a2e; /* 강조/갈색 */
+
+  /* 글꼴 */
+  --font-sans: 'Noto Sans KR Variable', 'Noto Sans KR', system-ui, sans-serif;
+
+  /* 글자 크기: 학습자가 3단계(18/24/32) 중 선택 (NFR-04) */
+  --fs-body: 18px;
+  --lh-body: 1.5;
+
+  /* 글자 스타일 (Figma 기준) */
+  --fs-title-lg: 32px; /* 제목/32, line-height 48 */
+  --lh-title-lg: 48px;
+  --fs-title-md: 24px; /* 제목/24, line-height 36 */
+  --lh-title-md: 36px;
+  --fs-button: 20px; /* 버튼/20, line-height 30 */
+  --lh-button: 30px;
+
+  /* 터치 영역 최소 크기 (NFR-05) */
+  --touch-min: 44px;
+}
+
+/* 글자 크기 설정: <html data-text-size="normal|large|xlarge"> */
+:root[data-text-size='normal'] { --fs-body: 18px; }
+:root[data-text-size='large'] { --fs-body: 24px; }
+:root[data-text-size='xlarge'] { --fs-body: 32px; }
