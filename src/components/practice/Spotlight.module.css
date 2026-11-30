@@ -1,0 +1,10 @@
+.spot {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+/* 어둡게(z-index 10) 위로 올린다 */
+.active {
+  z-index: 11;
+}

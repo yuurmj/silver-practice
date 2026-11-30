@@ -1,0 +1,101 @@
+.page {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  /* 코치마크 폭을 화면 폭에 맞추려고 container로 둔다 */
+  container-type: inline-size;
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 32px;
+  word-break: keep-all;
+}
+
+.question {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.choices {
+  display: grid;
+  gap: 24px;
+}
+
+.row2,
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.row3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 좁은 화면이나 큰 글자에서는 한 줄에 한 칸씩 */
+@container (max-width: 520px) {
+  .row3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 32px 32px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-line);
+}
+
+.footerInner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footerCenter {
+  align-items: center;
+}
+
+.fullRow {
+  width: 100%;
+}
+
+.footerActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.idleAction {
+  display: flex;
+  margin-top: 8px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+  word-break: keep-all;
+}
+
+/* 눌러야 할 버튼: 갈색 4px 테두리 */
+.page .highlight {
+  border: 4px solid var(--color-accent);
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.45);
+}
