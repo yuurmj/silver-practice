@@ -6,6 +6,7 @@ import PracticePage from '../pages/learner/PracticePage'
 import ResultPage from '../pages/learner/ResultPage'
 import ReviewPage from '../pages/learner/ReviewPage'
 import SettingsPage from '../pages/learner/SettingsPage'
+import StartPage from '../pages/learner/StartPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/" element={<LoginPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/start/:scenarioId" element={<StartPage />} />
           <Route path="/practice/:scenarioId" element={<PracticePage />} />
           <Route path="/practice/:scenarioId/solo" element={<PracticePage mode="solo" />} />
           <Route path="/practice/:scenarioId/result" element={<ResultPage />} />

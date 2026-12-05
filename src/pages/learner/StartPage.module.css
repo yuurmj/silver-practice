@@ -1,0 +1,114 @@
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* 머리 줄: 설정 화면과 같은 모양 (이전 + 제목) */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 24px 8px 12px;
+}
+
+.headerTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+  word-break: keep-all;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 24px 32px;
+  word-break: keep-all;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.lead {
+  margin: 4px 0 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 방법 하나 = 큰 버튼 하나. 누르면 바로 시작 */
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 20px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  color: var(--color-text);
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--color-primary);
+}
+
+.optionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optionTitle {
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.badge,
+.badgeSoft {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-text);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.badge {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.badgeSoft {
+  background: var(--color-surface-soft);
+  color: var(--color-accent);
+}
+
+.optionDesc {
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}

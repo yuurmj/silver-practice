@@ -10,12 +10,6 @@ export type LearnerHome = {
     /** 목표 요약 (한 줄씩) */
     summaryLines: string[]
   } | null
-  /** 다시 연습할 단계(복습 대상). 없으면 null (BR-03, BR-10: 최대 3단계) */
-  review: {
-    scenarioId: string
-    scenarioTitle: string
-    stepNames: string[]
-  } | null
   otherScenarios: ScenarioSummary[]
 }
 

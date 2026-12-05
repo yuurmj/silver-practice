@@ -1,8 +1,9 @@
 // SC-07 글자 설정. Figma: 02 학습자 화면 > SC-07 글자 설정
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import { useSession } from '../../lib/session'
 import { useSettings, type IdleSeconds, type TextSize } from '../../lib/settings'
+import { useGoBack } from '../../lib/useGoBack'
 import styles from './SettingsPage.module.css'
 
 const TEXT_SIZES: { value: TextSize; label: string }[] = [
@@ -19,7 +20,7 @@ const IDLE_OPTIONS: { value: IdleSeconds; label: string }[] = [
 ]
 
 export default function SettingsPage() {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const learnerId = useSession((s) => s.learnerId)
   const textSize = useSettings((s) => s.textSize)
   const idleSeconds = useSettings((s) => s.idleSeconds)
@@ -27,13 +28,6 @@ export default function SettingsPage() {
   const setIdleSeconds = useSettings((s) => s.setIdleSeconds)
 
   if (!learnerId) return <Navigate to="/" replace />
-
-  // 앱 안에서 들어왔으면 이전 화면으로, 주소로 바로 들어왔으면 홈으로
-  const goBack = () => {
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
-    if (idx > 0) navigate(-1)
-    else navigate('/home')
-  }
 
   const textLabel = TEXT_SIZES.find((o) => o.value === textSize)?.label
   const idleLabel = IDLE_OPTIONS.find((o) => o.value === idleSeconds)?.label

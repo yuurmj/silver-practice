@@ -11,7 +11,6 @@ export async function mockGetLearnerHome(learnerId: string): Promise<LearnerHome
       title: '카페 주문 연습',
       summaryLines: ['따뜻한 라떼 · 큰 크기', '매장에서 마시기'],
     },
-    review: { scenarioId: 'cafe', scenarioTitle: '카페 주문', stepNames: ['온도 고르기', '주문 확인'] },
     otherScenarios: SCENARIOS,
   }
 }
