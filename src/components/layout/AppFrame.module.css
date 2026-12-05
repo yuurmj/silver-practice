@@ -19,12 +19,14 @@
   flex-direction: column;
 }
 
-.phone {
-  max-width: 430px;
+/* 실제 기기: 기기 화면을 채우되 너무 넓어지지 않게 (틀 크기 전환은 PC에서만) */
+.frame {
+  max-width: 768px;
 }
 
-.tablet {
-  max-width: 768px;
+/* 미리보기 크기 전환 버튼: PC에서만 보인다 */
+.previewSwitch {
+  display: none;
 }
 
 /*
@@ -51,6 +53,40 @@
 
   .tablet {
     max-width: 792px;
+  }
+
+  /* 틀 밖 오른쪽 위. 개발·시연용이라 화면 안 디자인과 섞이지 않게 작고 조용하게 */
+  .previewSwitch {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(42, 42, 36, 0.08);
+    border-radius: 14px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .previewButton {
+    min-width: 64px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-text-sub);
+    font: 700 16px/1.5 var(--font-sans);
+    cursor: pointer;
+  }
+
+  .previewButton[aria-pressed='true'] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(42, 42, 36, 0.12);
   }
 
   .frame {

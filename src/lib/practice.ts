@@ -17,6 +17,10 @@ type StepBase = {
   id: string
   /** 진행 표시 옆에 보이는 단계 이름 (예: 음료 고르기) */
   label: string
+  /** 연습 결과 화면에서 한 줄 이름으로 쓰는 말 (예: 음료, 포장, 주문 확인) */
+  resultLabel: string
+  /** 혼자 하기의 "설명 다시 보기" 문구. 무엇을 하는 단계인지만 알려 주고 정답 위치는 알려 주지 않는다 (힌트와 구분, BR-04) */
+  explain: string
   question: string
   coach: Coach
 }
@@ -78,6 +82,13 @@ export function isAnswerCorrect(step: PracticeStep, answer: Answer | undefined):
   if (step.kind === 'choice') return answer === step.correctId
   if (step.kind === 'count') return answer === step.target
   return false
+}
+
+/** 과제 목표값. 부분 복습에서 앞 단계 값을 미리 채울 때 쓴다 (FR-REV-04) */
+export function targetAnswer(step: PracticeStep): Answer | undefined {
+  if (step.kind === 'choice') return step.correctId
+  if (step.kind === 'count') return step.target
+  return undefined
 }
 
 export async function getPracticeScenario(scenarioId: string): Promise<PracticeScenario | null> {

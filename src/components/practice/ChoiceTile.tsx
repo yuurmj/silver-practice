@@ -32,6 +32,8 @@ export default function ChoiceTile({
     <button type="button" className={classes} aria-pressed={selected} onClick={onClick}>
       <span className={styles.title}>{title}</span>
       <span className={styles.sub}>{sub}</span>
+      {/* 색만으로 구분하지 않도록 글자로도 알려 준다. Figma: 선택지 상태=선택됨 */}
+      {selected && <span className={styles.selectedMark}>선택됨</span>}
     </button>
   )
 }

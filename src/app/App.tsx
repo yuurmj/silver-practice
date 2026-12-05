@@ -1,25 +1,26 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppFrame from '../components/layout/AppFrame'
-import ComingSoon from '../pages/ComingSoon'
 import HomePage from '../pages/learner/HomePage'
 import LoginPage from '../pages/learner/LoginPage'
 import PracticePage from '../pages/learner/PracticePage'
+import ResultPage from '../pages/learner/ResultPage'
+import ReviewPage from '../pages/learner/ReviewPage'
+import SettingsPage from '../pages/learner/SettingsPage'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* 폰 크기 화면: 로그인, 홈, 설정, 결과 */}
-        <Route element={<AppFrame size="phone" />}>
+        {/* 모든 화면이 같은 틀. PC에서는 틀 밖 버튼으로 폰/태블릿 크기를 바꿔 볼 수 있다 */}
+        <Route element={<AppFrame />}>
           <Route path="/" element={<LoginPage />} />
           <Route path="/home" element={<HomePage />} />
-          <Route path="/settings" element={<ComingSoon name="글자 설정" />} />
-          <Route path="/practice/:scenarioId/result" element={<ComingSoon name="연습 결과" />} />
-        </Route>
-        {/* 태블릿 크기 화면: 연습 */}
-        <Route element={<AppFrame size="tablet" />}>
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/practice/:scenarioId" element={<PracticePage />} />
-          <Route path="/review/:scenarioId" element={<ComingSoon name="부분 복습 화면" />} />
+          <Route path="/practice/:scenarioId/solo" element={<PracticePage mode="solo" />} />
+          <Route path="/practice/:scenarioId/result" element={<ResultPage />} />
+          <Route path="/review/:scenarioId" element={<ReviewPage />} />
+          <Route path="/review/:scenarioId/result" element={<ResultPage review />} />
         </Route>
       </Routes>
     </BrowserRouter>

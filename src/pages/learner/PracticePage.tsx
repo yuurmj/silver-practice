@@ -1,5 +1,5 @@
 // SC-03 연습(따라 하기). Figma: 02 학습자 화면 > SC-03 연습(따라 하기) 1-5 ~ 5-5, 예약 따라 하기 1-4 ~ 4-4
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import ChoiceTile from '../../components/practice/ChoiceTile'
@@ -13,7 +13,8 @@ import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Notice from '../../components/ui/Notice'
 import { answerSummary, getPracticeScenario, isAnswerCorrect, type PracticeScenario } from '../../lib/practice'
-import { runKey, useRuns } from '../../lib/practiceRun'
+import { prefillSentence } from '../../lib/practiceResult'
+import { reviewKey, runKey, useRuns, type RunMode } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
 import { useSettings } from '../../lib/settings'
 import { useIdle } from '../../lib/useIdle'
@@ -26,7 +27,7 @@ function coachAlign(index: number, columns: number): 'start' | 'center' | 'end' 
   return column === columns - 1 ? 'end' : 'center'
 }
 
-export default function PracticePage() {
+export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
   const { scenarioId = '' } = useParams()
   const learnerId = useSession((s) => s.learnerId)
 
@@ -46,50 +47,105 @@ export default function PracticePage() {
   if (!learnerId) return <Navigate to="/" replace />
   if (scenario === null) return <Navigate to="/home" replace />
   if (!scenario) return null
-  return <PracticeRun key={scenario.id} scenario={scenario} learnerId={learnerId} />
+  return <PracticeRun key={`${scenario.id}-${mode}`} scenario={scenario} learnerId={learnerId} mode={mode} />
+}
+
+/** 새로 나타난 안내가 창 밖에 있으면 보이게 스크롤한다 */
+function Reveal({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+  return <div ref={ref}>{children}</div>
 }
 
 type Ask = 'resume' | 'quit' | 'cancel' | null
 
-function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; learnerId: string }) {
+type PracticeRunProps = {
+  scenario: PracticeScenario
+  learnerId: string
+  mode: RunMode
+  /** 부분 복습(SC-06). 복습 기록은 원래 연습과 따로 저장한다 */
+  review?: boolean
+}
+
+export function PracticeRun({ scenario, learnerId, mode, review = false }: PracticeRunProps) {
   const navigate = useNavigate()
-  const key = runKey(learnerId, scenario.id)
-  const run = useRuns((s) => s.runs[key])
+  const key = review ? reviewKey(learnerId, scenario.id) : runKey(learnerId, scenario.id)
+  const saved = useRuns((s) => s.runs[key])
   const store = useRuns.getState
   const idleSeconds = useSettings((s) => s.idleSeconds)
 
   /** 중단했던 연습이 있으면 처음에 이어 할지 묻는다 (FR-PRC-07). 새로고침은 묻지 않고 그대로 복원한다 (NFR-13). */
-  const [ask, setAsk] = useState<Ask>(() => (useRuns.getState().runs[key]?.status === 'aborted' ? 'resume' : null))
+  const [ask, setAsk] = useState<Ask>(() => {
+    const saved = useRuns.getState().runs[key]
+    return saved?.status === 'aborted' && saved.mode === mode ? 'resume' : null
+  })
   /** 틀리게 제출한 단계 (안내 문구를 보여 준다) */
   const [wrongStep, setWrongStep] = useState<string | null>(null)
-  /** "설명 다시 보기"로 안내를 다시 띄운 단계 */
+  /** "설명 다시 보기"를 누른 단계. 따라 하기는 안내를 다시 띄우고, 혼자 하기는 설명 문구만 보여 준다 */
   const [replayId, setReplayId] = useState<string | null>(null)
+  /** 혼자 하기에서 "힌트 보기"를 누른 단계: 눌러야 할 곳을 알려 준다 */
+  const [hintId, setHintId] = useState<string | null>(null)
+  const solo = mode === 'solo'
 
   useEffect(() => {
     const state = useRuns.getState()
     const existing = state.runs[key]
-    if (!existing || existing.status === 'completed') state.start(key, scenario.id)
+    // 부분 복습은 고르기 화면(ReviewPage)에서 먼저 만든다. 여기서는 새로고침 복원만 한다
+    if (review) {
+      if (existing?.status === 'in_progress') state.touch(key)
+      return
+    }
+    // 끝낸 연습이 있거나, 다른 방식(따라 하기 ↔ 혼자 하기)으로 하던 연습이 있으면 새로 시작한다. 이전 연습은 보관된다.
+    if (!existing || existing.status === 'completed' || existing.mode !== mode) state.start(key, scenario.id, mode)
     else if (existing.status === 'in_progress') state.touch(key)
-  }, [key, scenario.id])
+  }, [key, scenario.id, mode, review])
 
   const { steps } = scenario
-  const step = run ? steps[run.index] : undefined
+  // 다른 방식으로 하던 연습이 아직 남아 있으면(새로 시작하기 직전) 그리지 않는다
+  const current = saved?.mode === mode ? saved : undefined
+  const step = current ? steps[current.index] : undefined
+  /** 눌러야 할 곳 안내(어둡게 + 말풍선): 따라 하기는 단계마다 먼저, 혼자 하기는 힌트를 요청했을 때만 */
   const guide = Boolean(
-    run && step && ((!run.guideOff && !run.guideClosed.includes(step.id)) || replayId === step.id),
+    current &&
+      step &&
+      (solo
+        ? hintId === step.id
+        : (!current.guideOff && !current.guideClosed.includes(step.id)) || replayId === step.id),
   )
-  const idle = useIdle(idleSeconds, Boolean(run) && run?.status === 'in_progress' && !guide && ask === null, step?.id ?? '')
+  const explaining = solo && step !== undefined && replayId === step.id
+  const idle = useIdle(
+    idleSeconds,
+    Boolean(current) && current?.status === 'in_progress' && !guide && !explaining && ask === null,
+    step?.id ?? '',
+  )
 
-  if (!run || !step) return null
+  if (!current || !step) return null
+  const run = current
+
+  // 진행 순서: 전체 연습은 모든 단계, 부분 복습은 고른 단계만 시나리오 순서대로 (FR-REV-03)
+  const isReview = Boolean(run.reviewStepIds)
+  const order = run.reviewStepIds
+    ? steps.flatMap((st, i) => (run.reviewStepIds?.includes(st.id) ? [i] : []))
+    : steps.map((_, i) => i)
+  const pos = order.indexOf(run.index)
+  const nextIndex = pos >= 0 ? order[pos + 1] : undefined
+  const prevIndex = pos > 0 ? order[pos - 1] : undefined
+  const resultPath = isReview ? `/review/${scenario.id}/result` : `/practice/${scenario.id}/result`
 
   const confirmIndex = steps.length - 1
   const answer = run.answers[step.id]
   const isCorrect = isAnswerCorrect(step, answer)
   /** 입력 없음 안내는 아직 고르지 않았을 때만 보인다. 고르고 나면 필요 없으므로 사라진다. */
   const showIdle = idle && answer === undefined
+  /** 틀리게 제출한 뒤에는 고른 것을 바꾸기 전까지 다음(확인)을 막는다. 같은 답을 또 내서 오류가 쌓이지 않게. */
+  const wrong = wrongStep === step.id
 
   const go = (index: number, editing = false) => {
     setWrongStep(null)
     setReplayId(null)
+    setHintId(null)
     store().goTo(key, index, step.id, editing)
   }
   const setAnswer = (value: string | number) => {
@@ -98,6 +154,7 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
   }
   const closeGuide = () => {
     setReplayId(null)
+    setHintId(null)
     store().closeGuide(key, step.id)
   }
   const skipGuide = () => {
@@ -108,10 +165,17 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
     store().replay(key, step.id)
     setReplayId(step.id)
   }
+  /** 말풍선 버튼: 따라 하기는 건너뛰기/다음, 혼자 하기의 힌트는 닫기만 */
+  const coachActions = solo ? { onNext: closeGuide, nextLabel: '알겠어요' } : { onSkip: skipGuide, onNext: closeGuide }
+  const showHint = () => {
+    store().addHint(key, step.id)
+    setReplayId(null)
+    setHintId(step.id)
+  }
 
   /** 다음: 제출해서 과제 목표와 비교한다 (BR-01). 확인 화면에서 바꾸러 온 경우는 제출로 보지 않는다 (BR-02). */
   const onNext = () => {
-    if (answer === undefined) return
+    if (answer === undefined || wrong) return
     if (run.editing) {
       go(confirmIndex)
       return
@@ -121,11 +185,22 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
       setWrongStep(step.id)
       return
     }
-    go(run.index + 1)
+    if (nextIndex === undefined) {
+      // 부분 복습이 확인 단계 없이 끝나는 경우
+      finish()
+      return
+    }
+    go(nextIndex)
+  }
+
+  const finish = () => {
+    store().complete(key, step.id)
+    navigate(resultPath)
   }
 
   /** 확인: 바꾼 내용까지 포함해 최종 내용을 과제 목표와 비교한다 (UC-08 ⑥) */
   const onConfirm = () => {
+    if (wrong) return
     const earlier = steps.slice(0, confirmIndex)
     const matches = earlier.every((s) => isAnswerCorrect(s, run.answers[s.id]))
     if (!matches) {
@@ -136,8 +211,7 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
       setWrongStep(step.id)
       return
     }
-    store().complete(key, step.id)
-    navigate(`/practice/${scenario.id}/result`)
+    finish()
   }
 
   const quit = () => {
@@ -149,14 +223,33 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
     <div className={styles.page}>
       <div inert={guide}>
         <TopBar
-          title={`${scenario.name} · 따라 하기`}
-          onBack={run.index > 0 ? () => go(run.index - 1) : undefined}
+          title={`${scenario.name} · ${isReview ? '다시 연습' : solo ? '혼자 하기' : '따라 하기'}`}
+          onBack={prevIndex !== undefined ? () => go(prevIndex) : undefined}
           onQuit={() => setAsk('quit')}
         />
       </div>
 
       <main className={styles.content}>
-        <StepProgress current={run.index} total={steps.length} label={step.label} />
+        {isReview ? (
+          <>
+            {/* Figma: SC-06 부분 복습 — 진행 줄과 복습 안내 */}
+            <p className={styles.reviewProgress}>
+              {pos >= 0 ? `다시 연습 ${pos + 1} / ${order.length} · ${step.label}` : `다시 연습 · ${step.label}`}
+            </p>
+            {pos >= 0 && (
+              <div className={styles.reviewBox}>
+                <p className={styles.reviewTitle}>{step.label}만 다시 연습해요</p>
+                <p className={styles.reviewText}>
+                  {[prefillSentence(scenario, run, run.index), '2번 연속 잘하면 다시 연습할 단계에서 빠져요.']
+                    .filter(Boolean)
+                    .join(' ')}
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          <StepProgress current={run.index} total={steps.length} label={step.label} />
+        )}
         <TaskBanner task={scenario.task} />
         <h2 className={styles.question}>{step.question}</h2>
 
@@ -191,8 +284,7 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
                   step.options.findIndex((o) => o.id === step.correctId),
                   step.layout === 'row3' ? 3 : 2,
                 )}
-                onSkip={skipGuide}
-                onNext={closeGuide}
+                {...coachActions}
               />
             )}
           </>
@@ -217,8 +309,7 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
                 body={step.coach.body}
                 side="below"
                 align="end"
-                onSkip={skipGuide}
-                onNext={closeGuide}
+                {...coachActions}
               />
             )}
           </>
@@ -237,14 +328,31 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
           </div>
         )}
 
-        {/* 틀렸을 때: 탓하지 않고 다음에 할 일을 알려 준다 (FR-GUD-06) */}
-        {wrongStep === step.id && step.kind !== 'confirm' && (
-          <Notice title="한 번 더 확인해 볼까요?">위의 할 일을 다시 읽고, 맞는 것을 골라 주세요.</Notice>
+        {/* 틀렸을 때: 탓하지 않고 다음에 할 일을 알려 준다 (FR-GUD-06). Figma: 혼자 하기 3-5 다시 고르기 */}
+        {wrong && (
+          <Reveal>
+            <div className={styles.wrongBox} role="alert">
+              <p className={styles.wrongText}>
+                {step.kind === 'confirm'
+                  ? '할 일과 다른 줄이 있어요. 그 줄의 ‘바꾸기’를 눌러 고친 뒤 다시 확인해 주세요.'
+                  : '할 일과 달라요. 위의 할 일을 확인하고 다시 골라 보세요.'}
+              </p>
+              {solo && (
+                <Button variant="inverse" onClick={showHint}>
+                  힌트 보기
+                </Button>
+              )}
+            </div>
+          </Reveal>
         )}
-        {wrongStep === step.id && step.kind === 'confirm' && (
-          <Notice title="고른 내용을 확인해 주세요">
-            위의 할 일과 다른 항목이 있어요. 그 줄의 &lsquo;바꾸기&rsquo;를 눌러 고친 뒤 다시 확인해 주세요.
-          </Notice>
+
+        {/* 혼자 하기의 설명 다시 보기: 무엇을 하는 단계인지만 알려 준다. 눌러야 할 곳은 힌트로만 알려 준다 */}
+        {explaining && (
+          <Reveal>
+            <Notice role="status" title="이 단계 설명">
+              {step.explain}
+            </Notice>
+          </Reveal>
         )}
 
         {/* 한동안 입력이 없을 때: 오답으로 세지 않고 설명 다시 보기만 제안한다 (BR-07) */}
@@ -268,16 +376,20 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
               body={step.coach.body}
               side="above"
               align="center"
-              onSkip={skipGuide}
-              onNext={closeGuide}
+              {...coachActions}
             />
           )}
           <Spotlight active={guide} locked={false} className={styles.fullRow}>
-            <Button fullWidth className={guide ? styles.highlight : undefined} onClick={onConfirm}>
+            <Button fullWidth disabled={wrong} className={guide ? styles.highlight : undefined} onClick={onConfirm}>
               {step.confirmLabel}
             </Button>
           </Spotlight>
           <div inert={guide} className={styles.footerActions}>
+            {solo && !wrong && (
+              <Button fullWidth variant="secondary" onClick={showHint}>
+                힌트 보기
+              </Button>
+            )}
             {!showIdle && (
               <Button fullWidth variant="secondary" onClick={replay}>
                 설명 다시 보기
@@ -291,10 +403,25 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
       ) : (
         <footer className={styles.footer}>
           <div inert={guide} className={styles.footerInner}>
-            <p className={styles.hint}>{step.hint}</p>
-            <Button fullWidth disabled={answer === undefined} onClick={onNext}>
-              다음
-            </Button>
+            {/* 아래 안내 문구는 정답을 알려 주므로 따라 하기에서만 보인다 */}
+            {!solo && <p className={styles.hint}>{step.hint}</p>}
+            {solo ? (
+              <div className={styles.footerRow}>
+                {/* 틀렸을 때는 안내 상자 안에 같은 버튼이 있으므로 숨긴다 */}
+                {!wrong && (
+                  <Button variant="secondary" onClick={showHint}>
+                    힌트 보기
+                  </Button>
+                )}
+                <Button disabled={answer === undefined || wrong} onClick={onNext}>
+                  다음
+                </Button>
+              </div>
+            ) : (
+              <Button fullWidth disabled={answer === undefined || wrong} onClick={onNext}>
+                다음
+              </Button>
+            )}
             {/* 입력 없음 안내가 떠 있으면 같은 버튼이 안내 상자에 있으므로 숨긴다 */}
             {!showIdle && (
               <Button fullWidth variant="secondary" onClick={replay}>
@@ -321,13 +448,21 @@ function PracticeRun({ scenario, learnerId }: { scenario: PracticeScenario; lear
           secondary={{
             label: '처음부터 하기',
             onClick: () => {
-              store().start(key, scenario.id)
+              // 부분 복습이면 같은 단계로 처음부터
+              store().start(
+                key,
+                scenario.id,
+                mode,
+                run.reviewStepIds
+                  ? { reviewStepIds: run.reviewStepIds, prefill: run.prefill ?? {}, startIndex: run.startIndex ?? 0 }
+                  : undefined,
+              )
               setAsk(null)
             },
           }}
         >
           <p>
-            {run.index + 1}단계 &lsquo;{step.label}&rsquo;부터 이어서 할 수 있어요.
+            {isReview ? '' : `${run.index + 1}단계 `}&lsquo;{step.label}&rsquo;부터 이어서 할 수 있어요.
           </p>
         </ConfirmDialog>
       )}

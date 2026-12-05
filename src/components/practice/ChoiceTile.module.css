@@ -41,6 +41,13 @@
   border-color: var(--color-primary);
 }
 
+.selectedMark {
+  color: var(--color-primary);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
 /* 눌러야 할 곳: 갈색 테두리 (고른 칸 표시보다 우선) */
 .highlight {
   border-color: var(--color-accent);

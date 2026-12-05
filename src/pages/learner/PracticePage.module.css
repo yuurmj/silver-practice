@@ -16,6 +16,39 @@
   word-break: keep-all;
 }
 
+/* 부분 복습 진행 줄. Figma: SC-06 진행 */
+.reviewProgress {
+  margin: 0;
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+/* 부분 복습 안내 상자. Figma: SC-06 복습 안내 */
+.reviewBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: var(--color-surface-soft);
+  border-radius: 12px;
+}
+
+.reviewTitle {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.reviewText {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
 .question {
   margin: 0;
   font-size: var(--fs-title-lg);
@@ -44,6 +77,17 @@
   }
 }
 
+/*
+ * 2칸 줄도 글자가 크면 한 줄에 한 칸씩. em은 지금 글자 크기 기준이라
+ * 폭은 같아도 글자를 키우면 이 조건에 걸린다 (예: 390px 화면 + 크게·아주 크게).
+ */
+@container (max-width: 20em) {
+  .row2,
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .footer {
   display: flex;
   flex-direction: column;
@@ -65,6 +109,37 @@
 
 .fullRow {
   width: 100%;
+}
+
+/* 혼자 하기 아래 줄: 힌트 보기 | 다음 (Figma: SC-06 아래 줄과 같은 배치) */
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footerRow > button {
+  flex: 1 1 calc(50% - 8px);
+  min-width: max-content;
+}
+
+/* 틀렸을 때 안내 상자. Figma: 다시 고르기 안내 (갈색 1px 테두리, 연한 면) */
+.wrongBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-accent);
+  border-radius: 12px;
+}
+
+.wrongText {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 500;
+  line-height: var(--lh);
 }
 
 .footerActions {
