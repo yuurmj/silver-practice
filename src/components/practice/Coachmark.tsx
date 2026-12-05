@@ -13,6 +13,8 @@ type CoachmarkProps = {
   onSkip?: () => void
   onNext: () => void
   nextLabel?: string
+  /** 화살표를 말풍선 가장자리(정렬한 쪽)에서 몇 px 안쪽에 둘지. 작은 버튼을 가리킬 때 쓴다. 없으면 가운데 */
+  arrowInset?: number
 }
 
 /**
@@ -20,7 +22,7 @@ type CoachmarkProps = {
  * 화면 위에 띄우지 않고 눌러야 할 곳 바로 아래(또는 위)에 "줄 맞춰" 넣는다.
  * 그래서 창이 낮아도 화면 높이가 알아서 늘어나 말풍선이 잘리지 않는다.
  */
-export default function Coachmark({ title, body, side, align, onSkip, onNext, nextLabel = '다음' }: CoachmarkProps) {
+export default function Coachmark({ title, body, side, align, onSkip, onNext, nextLabel = '다음', arrowInset }: CoachmarkProps) {
   const coachRef = useRef<HTMLDivElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
 
@@ -50,7 +52,17 @@ export default function Coachmark({ title, body, side, align, onSkip, onNext, ne
           {nextLabel}
         </Button>
       </div>
-      <span className={styles.arrow} aria-hidden="true" />
+      <span
+        className={styles.arrow}
+        style={
+          arrowInset === undefined || align === 'center'
+            ? undefined
+            : align === 'start'
+              ? { left: arrowInset - 12 }
+              : { left: 'auto', right: arrowInset - 12 }
+        }
+        aria-hidden="true"
+      />
     </div>
   )
 }

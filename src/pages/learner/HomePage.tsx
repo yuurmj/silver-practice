@@ -9,6 +9,26 @@ import { reviewKey, runKey, useRuns, type Run } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
 import styles from './HomePage.module.css'
 
+/** 예: "12월 5일 토요일" */
+function todayLabel(now = new Date()) {
+  return now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })
+}
+
+function GearIcon() {
+  return (
+    <svg className={styles.gear} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"
+      />
+    </svg>
+  )
+}
+
 export default function HomePage() {
   const navigate = useNavigate()
   const learnerId = useSession((s) => s.learnerId)
@@ -49,9 +69,12 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Button variant="text" onClick={() => navigate('/settings')}>
-          글자 설정
-        </Button>
+        {/* 왼쪽: 오늘 날짜. 서비스 이름이 정해지면 이 자리에 함께 둔다 */}
+        <p className={styles.today}>{todayLabel()}</p>
+        <button type="button" className={styles.settings} onClick={() => navigate('/settings')}>
+          <GearIcon />
+          설정
+        </button>
       </header>
 
       <main className={styles.content}>
@@ -76,7 +99,7 @@ export default function HomePage() {
               className={styles.assignmentButton}
               variant="inverse"
               fullWidth
-              onClick={() => navigate(`/start/${assignment.scenarioId}`)}
+              onClick={() => navigate(`/start/${assignment.scenarioId}`, { state: { assigned: true } })}
             >
               시작하기 <span aria-hidden="true">→</span>
             </Button>
@@ -121,6 +144,11 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+
+        {/* 지난 연습 기록 (FR-RES-02) */}
+        <Button variant="secondary" fullWidth onClick={() => navigate('/records')}>
+          지난 연습 기록 보기
+        </Button>
       </main>
     </div>
   )

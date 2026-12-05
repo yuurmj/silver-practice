@@ -4,25 +4,6 @@
   flex-direction: column;
 }
 
-/* 머리 줄: 제목 + 닫기(오른쪽). 제목은 내용과 같은 24px 들여쓰기, 닫기는 오른쪽 12px */
-.header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 64px;
-  padding: 8px 12px 8px 24px;
-}
-
-.headerTitle {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--fs-title-md);
-  font-weight: 700;
-  line-height: var(--lh);
-  word-break: keep-all;
-}
-
 .content {
   display: flex;
   flex: 1 0 auto;

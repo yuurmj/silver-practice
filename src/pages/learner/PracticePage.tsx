@@ -1,6 +1,6 @@
-// SC-03 연습(따라 하기). Figma: 02 학습자 화면 > SC-03 연습(따라 하기) 1-5 ~ 5-5, 예약 따라 하기 1-4 ~ 4-4
+// SC-03 연습(따라 하기·혼자 하기)과 SC-04 수정 화면. Figma: 02 학습자 화면 > SC-03 연습 1-5 ~ 5-5, 예약 따라 하기 1-4 ~ 4-4, SC-04 수정 화면
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import ChoiceTile from '../../components/practice/ChoiceTile'
 import ConfirmList from '../../components/practice/ConfirmList'
@@ -12,7 +12,16 @@ import TaskBanner from '../../components/practice/TaskBanner'
 import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Notice from '../../components/ui/Notice'
-import { answerSummary, getPracticeScenario, isAnswerCorrect, type PracticeScenario } from '../../lib/practice'
+import { getLearnerHome } from '../../lib/learner'
+import {
+  answerSummary,
+  getPracticeScenario,
+  isAnswerCorrect,
+  targetAnswer,
+  type EditGoal,
+  type PracticeScenario,
+  type PracticeStep,
+} from '../../lib/practice'
 import { prefillSentence } from '../../lib/practiceResult'
 import { reviewKey, runKey, useRuns, type RunMode } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
@@ -30,24 +39,50 @@ function coachAlign(index: number, columns: number): 'start' | 'center' | 'end' 
 export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
   const { scenarioId = '' } = useParams()
   const learnerId = useSession((s) => s.learnerId)
+  /** 선생님이 내 준 과제로 들어왔으면 과제의 수정 목표를 쓴다 (FR-EDT-07) */
+  const assigned = Boolean((useLocation().state as { assigned?: boolean } | null)?.assigned)
 
   // undefined: 불러오는 중, null: 없는 시나리오
-  const [scenario, setScenario] = useState<PracticeScenario | null | undefined>(undefined)
+  const [loaded, setLoaded] = useState<{ scenario: PracticeScenario | null; editGoal?: EditGoal } | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
-    getPracticeScenario(scenarioId).then((data) => {
-      if (!cancelled) setScenario(data)
+    Promise.all([
+      getPracticeScenario(scenarioId),
+      assigned && learnerId ? getLearnerHome(learnerId) : Promise.resolve(null),
+    ]).then(([scenario, home]) => {
+      if (cancelled) return
+      const goal = home?.assignment?.scenarioId === scenarioId ? home.assignment.editGoal : undefined
+      setLoaded({ scenario, editGoal: goal })
     })
     return () => {
       cancelled = true
     }
-  }, [scenarioId])
+  }, [scenarioId, assigned, learnerId])
 
   if (!learnerId) return <Navigate to="/" replace />
-  if (scenario === null) return <Navigate to="/home" replace />
-  if (!scenario) return null
-  return <PracticeRun key={`${scenario.id}-${mode}`} scenario={scenario} learnerId={learnerId} mode={mode} />
+  if (loaded?.scenario === null) return <Navigate to="/home" replace />
+  if (!loaded?.scenario) return null
+  const { scenario, editGoal } = loaded
+  return (
+    <PracticeRun
+      key={`${scenario.id}-${mode}`}
+      scenario={scenario}
+      learnerId={learnerId}
+      mode={mode}
+      editGoal={editGoal}
+    />
+  )
+}
+
+/** 수정 화면 질문: "온도를 골라 주세요" → "온도를 다시 골라 주세요" (Figma SC-04) */
+function editQuestion(question: string): string {
+  return question.replace(/(골라|정해) 주세요$/, '다시 $1 주세요')
+}
+
+/** 확인 단계의 최종 판정 기준: 수정 목표가 있는 단계는 바뀐 값, 나머지는 과제 목표값 */
+function expectedAnswer(step: PracticeStep, goal: EditGoal | undefined) {
+  return goal?.stepId === step.id ? goal.value : targetAnswer(step)
 }
 
 /** 새로 나타난 안내가 창 밖에 있으면 보이게 스크롤한다 */
@@ -67,9 +102,11 @@ type PracticeRunProps = {
   mode: RunMode
   /** 부분 복습(SC-06). 복습 기록은 원래 연습과 따로 저장한다 */
   review?: boolean
+  /** 과제의 수정 목표. 새 연습을 시작할 때만 쓴다 (이어 하는 연습은 저장된 값을 쓴다) */
+  editGoal?: EditGoal
 }
 
-export function PracticeRun({ scenario, learnerId, mode, review = false }: PracticeRunProps) {
+export function PracticeRun({ scenario, learnerId, mode, review = false, editGoal }: PracticeRunProps) {
   const navigate = useNavigate()
   const key = review ? reviewKey(learnerId, scenario.id) : runKey(learnerId, scenario.id)
   const saved = useRuns((s) => s.runs[key])
@@ -98,21 +135,36 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
       return
     }
     // 끝낸 연습이 있거나, 다른 방식(따라 하기 ↔ 혼자 하기)으로 하던 연습이 있으면 새로 시작한다. 이전 연습은 보관된다.
-    if (!existing || existing.status === 'completed' || existing.mode !== mode) state.start(key, scenario.id, mode)
+    if (!existing || existing.status === 'completed' || existing.mode !== mode)
+      state.start(key, scenario.id, mode, undefined, editGoal)
     else if (existing.status === 'in_progress') state.touch(key)
-  }, [key, scenario.id, mode, review])
+  }, [key, scenario.id, mode, review, editGoal])
 
   const { steps } = scenario
   // 다른 방식으로 하던 연습이 아직 남아 있으면(새로 시작하기 직전) 그리지 않는다
   const current = saved?.mode === mode ? saved : undefined
   const step = current ? steps[current.index] : undefined
+  const goal = current?.editGoal
+  /** 수정 화면(SC-04)인지: 확인 화면에서 "바꾸기"로 들어온 상태 */
+  const editMode = Boolean(current?.editing) && step?.kind !== 'confirm'
+  /** 확인 단계인데 수정 목표를 아직 안 따랐는지 */
+  const goalPending = step?.kind === 'confirm' && goal !== undefined && current?.answers[goal.stepId] !== goal.value
+  /** 수정 화면에서 짚어 줄 칸: 수정 목표 단계의 목표값 (선택 단계만) */
+  const editTargetId =
+    editMode && goal?.stepId === step?.id && step?.kind === 'choice' && current?.answers[step.id] !== goal?.value
+      ? String(goal?.value)
+      : null
+  /** 안내를 닫았는지 기억할 이름: 단계마다, 수정 화면과 수정 목표 안내는 따로 */
+  const guideId = !step ? '' : editMode ? `edit-${step.id}` : goalPending ? `goal-${step.id}` : step.id
+  /** 수정 화면은 짚어 줄 칸이 있을 때만 안내한다 */
+  const guideAvailable = !editMode || editTargetId !== null
   /** 눌러야 할 곳 안내(어둡게 + 말풍선): 따라 하기는 단계마다 먼저, 혼자 하기는 힌트를 요청했을 때만 */
   const guide = Boolean(
     current &&
       step &&
       (solo
         ? hintId === step.id
-        : (!current.guideOff && !current.guideClosed.includes(step.id)) || replayId === step.id),
+        : (guideAvailable && !current.guideOff && !current.guideClosed.includes(guideId)) || replayId === step.id),
   )
   const explaining = solo && step !== undefined && replayId === step.id
   const idle = useIdle(
@@ -155,7 +207,25 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
   const closeGuide = () => {
     setReplayId(null)
     setHintId(null)
-    store().closeGuide(key, step.id)
+    store().closeGuide(key, guideId)
+  }
+  /** 확인 목록의 줄 이름 (예: 온도) */
+  const rowLabel = (stepId: string) => {
+    const target = steps.find((st) => st.id === stepId)
+    return target && target.kind !== 'confirm' ? target.summaryLabel : ''
+  }
+  /** 확인 화면 "바꾸기" → 수정 화면 */
+  const startEdit = (index: number) => {
+    if (guide) closeGuide()
+    setWrongStep(null)
+    setReplayId(null)
+    setHintId(null)
+    store().startEdit(key, index, step.id, steps[index].id)
+  }
+  /** 그대로 두기 / 돌아가기: 원래 값으로 되돌리고 확인 화면으로 */
+  const keepOriginal = () => {
+    if (run.editFrom !== undefined) store().setAnswer(key, step.id, run.editFrom)
+    go(confirmIndex)
   }
   const skipGuide = () => {
     setReplayId(null)
@@ -202,7 +272,8 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
   const onConfirm = () => {
     if (wrong) return
     const earlier = steps.slice(0, confirmIndex)
-    const matches = earlier.every((s) => isAnswerCorrect(s, run.answers[s.id]))
+    // 수정 목표가 있으면 바뀐 값으로 판정한다 (FR-EDT-07)
+    const matches = earlier.every((s) => s.kind === 'confirm' || run.answers[s.id] === expectedAnswer(s, goal))
     if (!matches) {
       const summary = earlier.flatMap((s) =>
         s.kind === 'confirm' ? [] : [answerSummary(s, run.answers[s.id])],
@@ -222,15 +293,39 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
   return (
     <div className={styles.page}>
       <div inert={guide}>
-        <TopBar
-          title={`${scenario.name} · ${isReview ? '다시 연습' : solo ? '혼자 하기' : '따라 하기'}`}
-          onBack={prevIndex !== undefined ? () => go(prevIndex) : undefined}
-          onQuit={() => setAsk('quit')}
-        />
+        {editMode ? (
+          // Figma SC-04: 돌아가기 · 카페 주문(내용 바꾸기) · 그만하기
+          <TopBar
+            title={scenario.name}
+            subtitle="내용 바꾸기"
+            backLabel="돌아가기"
+            onBack={keepOriginal}
+            onQuit={() => setAsk('quit')}
+          />
+        ) : (
+          <TopBar
+            title={scenario.name}
+            subtitle={isReview ? '다시 연습' : solo ? '혼자 하기' : '따라 하기'}
+            onBack={prevIndex !== undefined ? () => go(prevIndex) : undefined}
+            onQuit={() => setAsk('quit')}
+          />
+        )}
       </div>
 
-      <main className={styles.content}>
-        {isReview ? (
+      <main className={`${styles.content} ${editMode ? styles.editContent : ''}`}>
+        {editMode ? (
+          <>
+            {/* Figma SC-04: 지금 고른 것 */}
+            <div className={styles.currentBox}>
+              <span className={styles.currentLabel}>지금 고른 것</span>
+              <span className={styles.currentValue}>
+                {/* editMode 안에서는 확인 단계가 아니다 */}
+                {`${step.summaryLabel} · ${answerSummary(step, run.editFrom)}`}
+              </span>
+            </div>
+            {goal?.stepId === step.id && <TaskBanner task={goal.instruction} />}
+          </>
+        ) : isReview ? (
           <>
             {/* Figma: SC-06 부분 복습 — 진행 줄과 복습 안내 */}
             <p className={styles.reviewProgress}>
@@ -250,14 +345,14 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
         ) : (
           <StepProgress current={run.index} total={steps.length} label={step.label} />
         )}
-        <TaskBanner task={scenario.task} />
-        <h2 className={styles.question}>{step.question}</h2>
+        {!editMode && <TaskBanner task={scenario.task} />}
+        <h2 className={styles.question}>{editMode ? editQuestion(step.question) : step.question}</h2>
 
         {step.kind === 'choice' && (
           <>
             <div className={`${styles.choices} ${styles[step.layout]}`}>
               {step.options.map((option) => {
-                const isTarget = option.id === step.correctId
+                const isTarget = option.id === (editTargetId ?? step.correctId)
                 return (
                   <Spotlight key={option.id} active={guide && isTarget} locked={guide && !isTarget}>
                     <ChoiceTile
@@ -277,11 +372,11 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
             </div>
             {guide && (
               <Coachmark
-                title={step.coach.title}
-                body={step.coach.body}
+                title={editTargetId ? '할 일대로 바꾸기' : step.coach.title}
+                body={editTargetId && goal ? `${goal.instruction} 밝게 보이는 칸을 눌러 주세요.` : step.coach.body}
                 side="below"
                 align={coachAlign(
-                  step.options.findIndex((o) => o.id === step.correctId),
+                  step.options.findIndex((o) => o.id === (editTargetId ?? step.correctId)),
                   step.layout === 'row3' ? 3 : 2,
                 )}
                 {...coachActions}
@@ -315,17 +410,48 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
           </>
         )}
 
+        {step.kind === 'confirm' && goal && (
+          // 과제의 수정 목표 (FR-EDT-07)
+          <div className={styles.reviewBox}>
+            <p className={styles.reviewTitle}>할 일이 하나 더 있어요</p>
+            <p className={styles.reviewText}>
+              {goalPending
+                ? `${goal.instruction} 그 줄의 ‘바꾸기’를 눌러 바꿔 주세요.`
+                : `✓ 바꿨어요. 이제 ‘${step.confirmLabel}’를 눌러 주세요.`}
+            </p>
+          </div>
+        )}
+
         {step.kind === 'confirm' && (
-          <div inert={guide}>
+          <div inert={guide && !goalPending}>
             <ConfirmList
               rows={steps.slice(0, confirmIndex).flatMap((s, i) =>
                 s.kind === 'confirm'
                   ? []
                   : [{ key: String(i), label: s.summaryLabel, value: answerSummary(s, run.answers[s.id]) }],
               )}
-              onChange={(rowKey) => go(Number(rowKey), true)}
+              guideKey={guide && goalPending && goal ? String(steps.findIndex((s) => s.id === goal.stepId)) : undefined}
+              onChange={(rowKey) => startEdit(Number(rowKey))}
             />
           </div>
+        )}
+        {step.kind === 'confirm' && guide && goalPending && goal && (
+          <Coachmark
+            title="할 일 바꾸기"
+            body={`${goal.instruction} ‘${rowLabel(goal.stepId)}’ 줄의 ‘바꾸기’를 눌러 주세요.`}
+            side="below"
+            align="end"
+            // "바꾸기" 버튼 가운데: 줄 오른쪽 여백 16 + 버튼 폭 120의 절반
+            arrowInset={76}
+            {...coachActions}
+          />
+        )}
+
+        {editMode && (
+          <p className={styles.reviewText}>
+            여기서 바꾸는 것은 틀린 것으로 세지 않아요. {steps[confirmIndex].label} 화면에서 &ldquo;
+            {steps[confirmIndex].kind === 'confirm' ? steps[confirmIndex].confirmLabel : ''}&rdquo;를 누를 때 맞는지 봐요.
+          </p>
         )}
 
         {/* 틀렸을 때: 탓하지 않고 다음에 할 일을 알려 준다 (FR-GUD-06). Figma: 혼자 하기 3-5 다시 고르기 */}
@@ -368,9 +494,19 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
         )}
       </main>
 
-      {step.kind === 'confirm' ? (
-        <footer className={`${styles.footer} ${styles.footerCenter}`}>
-          {guide && (
+      {editMode ? (
+        // Figma SC-04 아래 줄: 그대로 두기 | 수정 완료. 여기서 바꾸는 것은 제출이 아니다 (BR-02)
+        <footer className={styles.footer} inert={guide}>
+          <div className={styles.footerRow}>
+            <Button variant="secondary" onClick={keepOriginal}>
+              그대로 두기
+            </Button>
+            <Button onClick={() => go(confirmIndex)}>수정 완료</Button>
+          </div>
+        </footer>
+      ) : step.kind === 'confirm' ? (
+        <footer className={`${styles.footer} ${styles.footerCenter}`} inert={guide && goalPending}>
+          {guide && !goalPending && (
             <Coachmark
               title={step.coach.title}
               body={step.coach.body}
@@ -379,8 +515,13 @@ export function PracticeRun({ scenario, learnerId, mode, review = false }: Pract
               {...coachActions}
             />
           )}
-          <Spotlight active={guide} locked={false} className={styles.fullRow}>
-            <Button fullWidth disabled={wrong} className={guide ? styles.highlight : undefined} onClick={onConfirm}>
+          <Spotlight active={guide && !goalPending} locked={false} className={styles.fullRow}>
+            <Button
+              fullWidth
+              disabled={wrong}
+              className={guide && !goalPending ? styles.highlight : undefined}
+              onClick={onConfirm}
+            >
               {step.confirmLabel}
             </Button>
           </Spotlight>

@@ -4,25 +4,6 @@
   flex-direction: column;
 }
 
-/* 머리 줄: 이전 + 제목 (Figma: 패딩 8 24 8 12, 간격 8). 뒤로 가기는 관례대로 왼쪽 */
-.header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 64px;
-  padding: 8px 24px 8px 12px;
-}
-
-.headerTitle {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--fs-title-md);
-  font-weight: 700;
-  line-height: var(--lh);
-  word-break: keep-all;
-}
-
 .content {
   display: flex;
   flex-direction: column;
@@ -75,4 +56,11 @@
 
 .two > button {
   flex: 1 1 calc((100% - 12px) / 2);
+}
+
+/* 로그아웃: 설정 묶음과 선으로 나눠 맨 아래에 */
+.logout {
+  margin-top: 8px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-line);
 }

@@ -16,6 +16,35 @@
   word-break: keep-all;
 }
 
+/* 수정 화면(SC-04): 위쪽 여백 32 */
+.editContent {
+  padding-top: 32px;
+}
+
+/* 수정 화면 "지금 고른 것" 상자. Figma: SC-04 지금 고른 것 */
+.currentBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 20px;
+  background: var(--color-surface-soft);
+  border-radius: 12px;
+}
+
+.currentLabel {
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.currentValue {
+  font-size: var(--fs-title-md);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
 /* 부분 복습 진행 줄. Figma: SC-06 진행 */
 .reviewProgress {
   margin: 0;

@@ -3,6 +3,7 @@ import AppFrame from '../components/layout/AppFrame'
 import HomePage from '../pages/learner/HomePage'
 import LoginPage from '../pages/learner/LoginPage'
 import PracticePage from '../pages/learner/PracticePage'
+import RecordsPage from '../pages/learner/RecordsPage'
 import ResultPage from '../pages/learner/ResultPage'
 import ReviewPage from '../pages/learner/ReviewPage'
 import SettingsPage from '../pages/learner/SettingsPage'
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/" element={<LoginPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/records" element={<RecordsPage />} />
           <Route path="/start/:scenarioId" element={<StartPage />} />
           <Route path="/practice/:scenarioId" element={<PracticePage />} />
           <Route path="/practice/:scenarioId/solo" element={<PracticePage mode="solo" />} />

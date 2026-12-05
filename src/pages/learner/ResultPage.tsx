@@ -1,6 +1,7 @@
 // SC-05 연습 결과 (부분 복습 결과도 같은 화면). Figma: 02 학습자 화면 > SC-05 연습 결과
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { collectReviewTargets, pickResultRun, summarizeRun, topicParticle } from '../../lib/practiceResult'
@@ -10,6 +11,8 @@ import styles from './ResultPage.module.css'
 
 export default function ResultPage({ review = false }: { review?: boolean }) {
   const { scenarioId = '' } = useParams()
+  /** 연습 기록 목록에서 연 지난 결과: 시작 시각으로 찾는다 */
+  const at = Number(useSearchParams()[0].get('at')) || null
   const navigate = useNavigate()
   const learnerId = useSession((s) => s.learnerId)
   const mainKey = runKey(learnerId ?? '', scenarioId)
@@ -37,7 +40,9 @@ export default function ResultPage({ review = false }: { review?: boolean }) {
   if (scenario === null) return <Navigate to="/home" replace />
   if (!scenario) return null
 
-  const run = pickResultRun(current, history)
+  const run = at
+    ? [current, ...(history ?? [])].find((r) => r?.startedAt === at && r.status === 'completed')
+    : pickResultRun(current, history)
   // 끝낸 연습이 없으면 보여 줄 결과가 없다
   if (!run) return <Navigate to="/home" replace />
 
@@ -65,12 +70,7 @@ export default function ResultPage({ review = false }: { review?: boolean }) {
   return (
     <div className={styles.page}>
       {/* 나가는 버튼은 연습 화면의 "그만하기"처럼 오른쪽에 둔다 */}
-      <header className={styles.header}>
-        <h1 className={styles.headerTitle}>연습 결과</h1>
-        <Button variant="text" onClick={() => navigate('/home')}>
-          닫기
-        </Button>
-      </header>
+      <TopBar title="연습 결과" onQuit={() => navigate('/home')} quitLabel="닫기" />
 
       <main className={styles.content}>
         <h2 className={styles.greeting}>끝까지 해내셨어요</h2>

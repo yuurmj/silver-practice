@@ -69,6 +69,14 @@ export type PracticeScenario = {
 
 export type Answer = string | number
 
+/** 과제의 수정 목표: 확인 단계에서 이 단계 값을 바꾸라고 지시하고, 바뀐 값으로 판정한다 (FR-EDT-07) */
+export type EditGoal = {
+  stepId: string
+  value: Answer
+  /** 확인 화면에 보이는 변경 지시 (예: 온도를 차가운 것(ICE)으로 바꿔 주세요) */
+  instruction: string
+}
+
 /** 확인 화면에 보일 한 줄 값 */
 export function answerSummary(step: ChoiceStep | CountStep, answer: Answer | undefined): string {
   if (answer === undefined) return ''

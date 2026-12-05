@@ -10,6 +10,8 @@ export async function mockGetLearnerHome(learnerId: string): Promise<LearnerHome
       scenarioId: 'cafe',
       title: '카페 주문 연습',
       summaryLines: ['따뜻한 라떼 · 큰 크기', '매장에서 마시기'],
+      // 확인 화면에서 온도를 바꾸는 연습 (SRS UC-08 예시)
+      editGoal: { stepId: 'temperature', value: 'ice', instruction: '온도를 차가운 것(ICE)으로 바꿔 주세요.' },
     },
     otherScenarios: SCENARIOS,
   }

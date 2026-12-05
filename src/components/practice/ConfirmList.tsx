@@ -1,4 +1,5 @@
 import Button from '../ui/Button'
+import Spotlight from './Spotlight'
 import styles from './ConfirmList.module.css'
 
 export type ConfirmRow = {
@@ -12,10 +13,12 @@ export type ConfirmRow = {
 type ConfirmListProps = {
   rows: ConfirmRow[]
   onChange: (key: string) => void
+  /** 눌러야 할 "바꾸기" 줄. 있으면 그 버튼만 밝히고 나머지는 막는다 (수정 목표 안내) */
+  guideKey?: string
 }
 
 /** 마지막 확인 화면의 고른 내용 목록. Figma: 주문 내용 / 예약 내용 */
-export default function ConfirmList({ rows, onChange }: ConfirmListProps) {
+export default function ConfirmList({ rows, onChange, guideKey }: ConfirmListProps) {
   return (
     <ul className={styles.list}>
       {rows.map((row) => (
@@ -24,9 +27,16 @@ export default function ConfirmList({ rows, onChange }: ConfirmListProps) {
             <span className={styles.label}>{row.label}</span>
             <span className={styles.value}>{row.value}</span>
           </div>
-          <Button variant="secondary" aria-label={`${row.label} 바꾸기`} onClick={() => onChange(row.key)}>
-            바꾸기
-          </Button>
+          <Spotlight active={row.key === guideKey} locked={guideKey !== undefined && row.key !== guideKey}>
+            <Button
+              variant="secondary"
+              className={row.key === guideKey ? styles.highlight : undefined}
+              aria-label={`${row.label} 바꾸기`}
+              onClick={() => onChange(row.key)}
+            >
+              바꾸기
+            </Button>
+          </Spotlight>
         </li>
       ))}
     </ul>

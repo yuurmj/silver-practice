@@ -75,7 +75,7 @@ export default function ReviewPage() {
 
   return (
     <div className={practice.page}>
-      <TopBar title={`${scenario.name} · 다시 연습`} onQuit={() => navigate('/home')} />
+      <TopBar title={scenario.name} subtitle="다시 연습" onQuit={() => navigate('/home')} />
 
       <main className={practice.content}>
         {targets.length === 0 ? (

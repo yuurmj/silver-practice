@@ -1,6 +1,9 @@
-// SC-07 글자 설정. Figma: 02 학습자 화면 > SC-07 글자 설정
-import { Navigate } from 'react-router-dom'
+// SC-07 설정 (SRS 이름). 글자 크기·도움말 시간·로그아웃. Figma: 02 학습자 화면 > SC-07 글자 설정
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { useSession } from '../../lib/session'
 import { useSettings, type IdleSeconds, type TextSize } from '../../lib/settings'
 import { useGoBack } from '../../lib/useGoBack'
@@ -21,6 +24,9 @@ const IDLE_OPTIONS: { value: IdleSeconds; label: string }[] = [
 
 export default function SettingsPage() {
   const goBack = useGoBack()
+  const navigate = useNavigate()
+  const setLearnerId = useSession((s) => s.setLearnerId)
+  const [askLogout, setAskLogout] = useState(false)
   const learnerId = useSession((s) => s.learnerId)
   const textSize = useSettings((s) => s.textSize)
   const idleSeconds = useSettings((s) => s.idleSeconds)
@@ -34,12 +40,7 @@ export default function SettingsPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Button variant="text" onClick={goBack}>
-          이전
-        </Button>
-        <h1 className={styles.headerTitle}>글자 설정</h1>
-      </header>
+      <TopBar title="설정" onBack={goBack} backLabel="이전" />
 
       <main className={styles.content}>
         <section className={styles.section} aria-labelledby="text-size-title">
@@ -85,7 +86,30 @@ export default function SettingsPage() {
             지금 고른 것: {idleLabel}
           </p>
         </section>
+
+        {/* 로그아웃 (FR-ACC-06). 홈에서 실수로 누르지 않도록 설정 화면 맨 아래에 두고 한 번 더 묻는다 */}
+        <section className={styles.logout}>
+          <Button variant="secondary" fullWidth onClick={() => setAskLogout(true)}>
+            로그아웃
+          </Button>
+        </section>
       </main>
+
+      {askLogout && (
+        <ConfirmDialog
+          title="로그아웃할까요?"
+          primary={{ label: '계속 쓰기', onClick: () => setAskLogout(false) }}
+          secondary={{
+            label: '로그아웃',
+            onClick: () => {
+              setLearnerId(null)
+              navigate('/', { replace: true })
+            },
+          }}
+        >
+          <p>다시 들어올 때는 로그인 코드와 PIN을 넣어야 해요. 연습 기록은 그대로 남아요.</p>
+        </ConfirmDialog>
+      )}
     </div>
   )
 }

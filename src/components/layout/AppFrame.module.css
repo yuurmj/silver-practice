@@ -37,7 +37,8 @@
  */
 @media (min-width: 700px) and (pointer: fine) {
   .stage {
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     padding: 24px;
     background:
       /* 전체 바탕의 은은한 번짐 */
@@ -55,13 +56,11 @@
     max-width: 792px;
   }
 
-  /* 틀 밖 오른쪽 위. 개발·시연용이라 화면 안 디자인과 섞이지 않게 작고 조용하게 */
+  /* 틀 바로 위 가운데. 틀과 겹치지 않게 흐름 안에 둔다. 개발·시연용이라 작고 조용하게 */
   .previewSwitch {
-    position: fixed;
-    top: 24px;
-    right: 24px;
     z-index: 2;
     display: flex;
+    margin-bottom: 12px;
     gap: 4px;
     padding: 4px;
     background: rgba(255, 255, 255, 0.6);
@@ -92,7 +91,8 @@
   .frame {
     position: relative;
     z-index: 1;
-    min-height: calc(100dvh - 48px);
+    /* 바깥 여백 48 + 위의 크기 전환 버튼 줄 64 */
+    min-height: calc(100dvh - 112px);
     padding: 12px;
     border: 1px solid transparent;
     border-radius: 44px;

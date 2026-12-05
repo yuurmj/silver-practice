@@ -1,9 +1,9 @@
 // 연습 방법 고르기 (FR-SCN-02): 과제를 고른 뒤 따라 하기 / 혼자 하기 중 하나를 고른다.
 // Figma 시안 없음. 홈의 "시작하기"와 "다른 연습"에서 들어온다.
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import TopBar from '../../components/layout/TopBar'
 import TaskBanner from '../../components/practice/TaskBanner'
-import Button from '../../components/ui/Button'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { runKey, useRuns, type RunMode } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
@@ -29,6 +29,8 @@ export default function StartPage() {
   const { scenarioId = '' } = useParams()
   const navigate = useNavigate()
   const goBack = useGoBack()
+  /** 홈의 "선생님이 내 주신 연습"으로 들어왔는지. 연습 화면까지 넘겨서 과제의 수정 목표를 쓴다 */
+  const assigned = Boolean((useLocation().state as { assigned?: boolean } | null)?.assigned)
   const learnerId = useSession((s) => s.learnerId)
   const runs = useRuns((s) => s.runs)
   const history = useRuns((s) => s.history)
@@ -61,22 +63,17 @@ export default function StartPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Button variant="text" onClick={goBack}>
-          이전
-        </Button>
-        <h1 className={styles.headerTitle}>연습 방법 고르기</h1>
-      </header>
+      <TopBar title={scenario.name} onBack={goBack} backLabel="이전" />
 
       <main className={styles.content}>
-        <h2 className={styles.name}>{scenario.name}</h2>
+        {/* 화면 제목은 위쪽 바의 시나리오 이름 하나. 본문은 질문으로 시작한다 */}
         <TaskBanner task={scenario.task} />
-        <p className={styles.lead}>어떻게 연습할까요?</p>
+        <h2 className={styles.question}>어떻게 연습할까요?</h2>
 
         <ul className={styles.list}>
           {MODES.map((m) => (
             <li key={m.mode}>
-              <button type="button" className={styles.option} onClick={() => navigate(m.path(scenario.id))}>
+              <button type="button" className={styles.option} onClick={() => navigate(m.path(scenario.id), { state: { assigned } })}>
                 <span className={styles.optionHead}>
                   <span className={styles.optionTitle}>{m.title}</span>
                   {m.mode === recommended && <span className={styles.badge}>추천</span>}

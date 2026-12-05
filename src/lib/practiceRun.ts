@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { Answer } from './practice'
+import type { Answer, EditGoal } from './practice'
 
 /** 한 단계에 대한 수행 기록 한 건 (SRS BR-08). 제출 이력, 오류, 힌트, 설명 다시 보기, 시간을 따로 센다. */
 export type StepAttempt = {
@@ -42,6 +42,10 @@ export type Run = {
   prefill?: Record<string, Answer>
   /** 부분 복습의 첫 단계 위치 */
   startIndex?: number
+  /** 수정 화면(SC-04)에 들어오기 전 값. "그대로 두기"를 누르면 이 값으로 되돌린다 */
+  editFrom?: Answer
+  /** 과제의 수정 목표. 선생님이 내 준 과제로 시작했을 때만 있다 (FR-EDT-07) */
+  editGoal?: EditGoal
 }
 
 /** 부분 복습 설정: 고른 단계, 미리 채울 값, 첫 단계 위치 */
@@ -49,7 +53,13 @@ export type ReviewSetup = { reviewStepIds: string[]; prefill: Record<string, Ans
 
 const blankAttempt = (): StepAttempt => ({ submissions: [], errors: 0, hints: 0, replays: 0, elapsedMs: 0 })
 
-export function blankRun(scenarioId: string, mode: RunMode, review?: ReviewSetup, now = Date.now()): Run {
+export function blankRun(
+  scenarioId: string,
+  mode: RunMode,
+  review?: ReviewSetup,
+  editGoal?: EditGoal,
+  now = Date.now(),
+): Run {
   return {
     scenarioId,
     mode,
@@ -57,6 +67,7 @@ export function blankRun(scenarioId: string, mode: RunMode, review?: ReviewSetup
     index: review?.startIndex ?? 0,
     answers: { ...review?.prefill },
     ...review,
+    ...(editGoal ? { editGoal } : {}),
     editing: false,
     guideClosed: [],
     guideOff: false,
@@ -73,7 +84,7 @@ type RunsState = {
   /** 지난 연습들. 처음부터 새로 시작하면 이전 연습이 여기로 옮겨진다 (NFR-16, FR-RES-02) */
   history: Record<string, Run[]>
   /** 새 연습을 시작한다. 이전 연습은 지우지 않고 보관한다: 완료한 연습은 그대로, 끝내지 못한 연습은 중단 상태로 */
-  start: (key: string, scenarioId: string, mode: RunMode, review?: ReviewSetup) => void
+  start: (key: string, scenarioId: string, mode: RunMode, review?: ReviewSetup, editGoal?: EditGoal) => void
   /** 새로고침 뒤 다시 들어왔을 때: 단계에 머문 시간을 지금부터 다시 센다 */
   touch: (key: string) => void
   /** 중단했던 연습을 이어 한다 */
@@ -84,6 +95,8 @@ type RunsState = {
   /** 단계 이동. editing은 확인 화면에서 바꾸러 온 경우 */
   goTo: (key: string, index: number, stepId: string, editing: boolean) => void
   closeGuide: (key: string, stepId: string) => void
+  /** 확인 화면에서 "바꾸기": 그 단계의 수정 화면으로. 원래 값을 기억해 둔다 (SC-04) */
+  startEdit: (key: string, index: number, fromStepId: string, targetStepId: string) => void
   turnGuideOff: (key: string) => void
   /** 설명 다시 보기 (BR-04: 힌트와 따로 센다) */
   replay: (key: string, stepId: string) => void
@@ -126,11 +139,11 @@ export const useRuns = create<RunsState>()(
       return {
         runs: {},
         history: {},
-        start: (key, scenarioId, mode, review) =>
+        start: (key, scenarioId, mode, review, editGoal) =>
           set((s) => {
             const prev = s.runs[key]
             const kept = prev ? [...(s.history[key] ?? []), prev.status === 'completed' ? prev : { ...prev, status: 'aborted' as const }] : (s.history[key] ?? [])
-            return { runs: { ...s.runs, [key]: blankRun(scenarioId, mode, review) }, history: { ...s.history, [key]: kept } }
+            return { runs: { ...s.runs, [key]: blankRun(scenarioId, mode, review, editGoal) }, history: { ...s.history, [key]: kept } }
           }),
         touch: (key) => patch(key, (run, now) => ({ ...run, stepEnteredAt: now })),
         resume: (key) => patch(key, (run, now) => ({ ...run, status: 'in_progress', stepEnteredAt: now, updatedAt: now })),
@@ -151,6 +164,13 @@ export const useRuns = create<RunsState>()(
           ),
         goTo: (key, index, stepId, editing) =>
           patch(key, (run, now) => ({ ...settle(run, stepId, now), index, editing })),
+        startEdit: (key, index, fromStepId, targetStepId) =>
+          patch(key, (run, now) => ({
+            ...settle(run, fromStepId, now),
+            index,
+            editing: true,
+            editFrom: run.answers[targetStepId],
+          })),
         closeGuide: (key, stepId) =>
           patch(key, (run) =>
             run.guideClosed.includes(stepId) ? run : { ...run, guideClosed: [...run.guideClosed, stepId] },
