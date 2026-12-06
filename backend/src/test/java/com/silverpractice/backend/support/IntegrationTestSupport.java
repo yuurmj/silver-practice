@@ -27,7 +27,14 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import com.silverpractice.backend.config.DataInitializer;
+import com.silverpractice.backend.link.LearnerLink;
+import com.silverpractice.backend.link.LearnerLinkRepository;
+import com.silverpractice.backend.user.Role;
+import com.silverpractice.backend.user.User;
+import com.silverpractice.backend.user.UserRepository;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -135,5 +142,32 @@ public abstract class IntegrationTestSupport {
 
 	protected MockHttpSession loginInstructor() throws Exception {
 		return login(INSTRUCTOR_CODE, INSTRUCTOR_PIN);
+	}
+
+	// ---- 데이터 도우미 ----
+
+	@Autowired
+	protected UserRepository userRepository;
+
+	@Autowired
+	protected LearnerLinkRepository linkRepository;
+
+	@Autowired
+	protected PasswordEncoder passwordEncoder;
+
+	protected User instructor() {
+		return userRepository.findByLoginCode(INSTRUCTOR_CODE).orElseThrow();
+	}
+
+	/** 개발용 강사와 연결된 학습자를 DB에 바로 만든다 */
+	protected User createLinkedLearner(String name, String code, String pin) {
+		User learner = userRepository.save(new User(Role.LEARNER, name, code, passwordEncoder.encode(pin), clock.instant()));
+		linkRepository.save(LearnerLink.instructorLink(learner, instructor(), clock.instant()));
+		return learner;
+	}
+
+	/** 다른 강사를 만든다 (BR-14 권한 시험용) */
+	protected User createInstructor(String name, String code, String pin) {
+		return userRepository.save(new User(Role.INSTRUCTOR, name, code, passwordEncoder.encode(pin), clock.instant()));
 	}
 }
