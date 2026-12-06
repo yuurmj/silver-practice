@@ -55,6 +55,11 @@ cd backend
 | 시나리오 목록 | GET | `/instructor/scenarios` | 강사 |
 | 과제 배정 | POST | `/instructor/assignments` | 강사(연결된 학습자) |
 | 학습자 홈 | GET | `/learner/home` | 학습자 |
+| 연습 시나리오 조회 | GET | `/learner/scenarios/{scenarioId}?assignmentId=` | 학습자 |
+| 연습 시작 | POST | `/learner/sessions` | 학습자 |
+| 내 연습 기록 목록 | GET | `/learner/sessions` | 학습자 |
+| 연습 조회 | GET | `/learner/sessions/{sessionId}` | 학습자(본인) |
+| 연습 저장 | PATCH | `/learner/sessions/{sessionId}` | 학습자(본인) |
 
 ## 시나리오 추가하기 (코드 수정 없이)
 
