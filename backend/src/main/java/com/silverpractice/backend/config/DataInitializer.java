@@ -38,7 +38,7 @@ public class DataInitializer implements ApplicationRunner {
 	public DataInitializer(UserRepository users, LearnerLinkRepository links, PasswordEncoder passwordEncoder, Clock clock,
 			@Value("${app.seed.instructor.code}") String instructorCode,
 			@Value("${app.seed.instructor.pin}") String instructorPin,
-			@Value("${app.seed.instructor.name}") String instructorName,
+			@Value("${app.seed.instructor.name:}") String instructorName,
 			@Value("${app.seed.demo-data:false}") boolean demoData) {
 		this.users = users;
 		this.links = links;
@@ -46,7 +46,7 @@ public class DataInitializer implements ApplicationRunner {
 		this.clock = clock;
 		this.instructorCode = instructorCode;
 		this.instructorPin = instructorPin;
-		this.instructorName = instructorName;
+		this.instructorName = instructorName == null || instructorName.isBlank() ? "개발용 강사" : instructorName;
 		this.demoData = demoData;
 	}
 
