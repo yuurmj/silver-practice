@@ -62,6 +62,8 @@ cd backend
 | 연습 저장 | PATCH | `/learner/sessions/{sessionId}` | 학습자(본인) |
 | 연습 완료 | PUT | `/learner/sessions/{sessionId}/completion` | 학습자(본인) |
 | 부분 복습 | POST | `/learner/sessions/{sessionId}/reviews` | 학습자(본인) |
+| 접근성 설정 조회 | GET | `/learner/settings` | 학습자 |
+| 접근성 설정 저장 | PUT | `/learner/settings` | 학습자 |
 
 ## 시나리오 추가하기 (코드 수정 없이)
 
