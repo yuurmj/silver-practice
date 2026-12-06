@@ -1,0 +1,73 @@
+{
+  "id": "reservation",
+  "title": "식당 예약",
+  "subtitle": "날짜 · 시간 · 인원",
+  "order": 2,
+  "active": true,
+  "defaultTargets": { "date": "dec-4", "time": "18", "people": 2 },
+  "steps": [
+    {
+      "id": "date",
+      "type": "date-choice",
+      "label": "날짜 고르기",
+      "resultLabel": "날짜",
+      "summaryLabel": "날짜",
+      "question": "날짜를 골라 주세요",
+      "explain": "예약할 날짜를 고르는 단계예요. 할 일에 적힌 날짜를 찾아 눌러 주세요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "날짜 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row3",
+      "options": [
+        { "id": "dec-3", "title": "12월 3일", "sub": "수요일", "summary": "12월 3일 (수)" },
+        { "id": "dec-4", "title": "12월 4일", "sub": "목요일", "summary": "12월 4일 (목)" },
+        { "id": "dec-5", "title": "12월 5일", "sub": "금요일", "summary": "12월 5일 (금)" }
+      ]
+    },
+    {
+      "id": "time",
+      "type": "time-choice",
+      "label": "시간 고르기",
+      "resultLabel": "시간",
+      "summaryLabel": "시간",
+      "question": "시간을 골라 주세요",
+      "explain": "예약할 시간을 고르는 단계예요. 오전은 낮 12시 전, 오후는 낮 12시부터예요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "시간 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "grid2",
+      "options": [
+        { "id": "11", "title": "오전 11시", "sub": "점심 전" },
+        { "id": "12", "title": "오후 12시", "sub": "점심" },
+        { "id": "18", "title": "오후 6시", "sub": "저녁" },
+        { "id": "19", "title": "오후 7시", "sub": "저녁" }
+      ]
+    },
+    {
+      "id": "people",
+      "type": "count",
+      "label": "인원 정하기",
+      "resultLabel": "인원",
+      "summaryLabel": "인원",
+      "question": "몇 분이 가실지 정해 주세요",
+      "explain": "함께 갈 사람 수를 정하는 단계예요. + 를 누르면 한 명씩 늘고, − 를 누르면 줄어요.",
+      "hint": "+ 와 − 버튼으로 ‘{target}’에 맞추면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "인원 선택", "body": "‘{target}’이 될 때까지 + 나 − 를 눌러 주세요." },
+      "unit": "명",
+      "min": 1,
+      "max": 10,
+      "start": 1
+    },
+    {
+      "id": "confirm",
+      "type": "confirm",
+      "label": "예약 확인",
+      "resultLabel": "예약 확인",
+      "summaryLabel": "예약 확인",
+      "question": "예약 내용을 확인해 주세요",
+      "explain": "지금까지 고른 예약 내용이 할 일과 같은지 확인하는 단계예요. 다른 줄이 있으면 ‘바꾸기’로 고칠 수 있어요.",
+      "hint": "할 일과 다른 줄이 있으면 ‘바꾸기’를 눌러 고친 뒤, ‘이대로 예약하기’를 눌러 주세요",
+      "coach": { "title": "예약 확인", "body": "내용이 할 일과 같은지 보고 눌러 주세요. 실제로 예약되지 않아요." },
+      "confirmLabel": "이대로 예약하기",
+      "cancelLabel": "예약 취소하고 처음부터"
+    }
+  ]
+}

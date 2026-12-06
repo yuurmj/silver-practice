@@ -1,0 +1,88 @@
+{
+  "id": "cafe",
+  "title": "카페 주문",
+  "subtitle": "5단계",
+  "order": 1,
+  "active": true,
+  "defaultTargets": { "drink": "latte", "temperature": "hot", "size": "large", "place": "dine-in" },
+  "steps": [
+    {
+      "id": "drink",
+      "type": "single-choice",
+      "label": "음료 고르기",
+      "resultLabel": "음료",
+      "summaryLabel": "음료",
+      "question": "음료를 골라 주세요",
+      "explain": "음료 종류를 고르는 단계예요. 할 일에 적힌 음료를 찾아 눌러 주세요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "음료 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row2",
+      "options": [
+        { "id": "americano", "title": "아메리카노", "sub": "진한 커피" },
+        { "id": "latte", "title": "카페 라떼", "sub": "우유가 들어간 커피" }
+      ]
+    },
+    {
+      "id": "temperature",
+      "type": "single-choice",
+      "label": "온도 고르기",
+      "resultLabel": "온도",
+      "summaryLabel": "온도",
+      "question": "온도를 골라 주세요",
+      "explain": "음료 온도를 고르는 단계예요. 따뜻한 음료는 HOT, 차가운 음료는 ICE라고 적혀 있어요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "온도 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row2",
+      "options": [
+        { "id": "hot", "title": "따뜻하게", "sub": "HOT", "summary": "따뜻하게 (HOT)" },
+        { "id": "ice", "title": "차갑게", "sub": "ICE", "summary": "차갑게 (ICE)" }
+      ]
+    },
+    {
+      "id": "size",
+      "type": "single-choice",
+      "label": "크기 고르기",
+      "resultLabel": "크기",
+      "summaryLabel": "크기",
+      "question": "크기를 골라 주세요",
+      "explain": "컵 크기를 고르는 단계예요. 할 일에 적힌 크기를 찾아 눌러 주세요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "크기 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row3",
+      "options": [
+        { "id": "regular", "title": "보통", "sub": "기본 컵" },
+        { "id": "large", "title": "큰 것", "sub": "더 큰 컵" },
+        { "id": "xlarge", "title": "아주 큰 것", "sub": "가장 큰 컵" }
+      ]
+    },
+    {
+      "id": "place",
+      "type": "single-choice",
+      "label": "먹는 곳 고르기",
+      "resultLabel": "포장 여부",
+      "summaryLabel": "먹는 곳",
+      "question": "어디서 드실지 골라 주세요",
+      "explain": "어디서 마실지 고르는 단계예요. 매장은 가게 안에서 먹고 가는 것, 포장은 가져가는 거예요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "먹는 곳 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row2",
+      "options": [
+        { "id": "dine-in", "title": "매장", "sub": "먹고 가요", "summary": "매장에서 마시기" },
+        { "id": "take-out", "title": "포장", "sub": "가져가요", "summary": "포장해서 가져가기" }
+      ]
+    },
+    {
+      "id": "confirm",
+      "type": "confirm",
+      "label": "주문 확인",
+      "resultLabel": "주문 확인",
+      "summaryLabel": "주문 확인",
+      "question": "주문 내용을 확인해 주세요",
+      "explain": "지금까지 고른 내용이 할 일과 같은지 확인하는 단계예요. 다른 줄이 있으면 ‘바꾸기’로 고칠 수 있어요.",
+      "hint": "할 일과 다른 줄이 있으면 ‘바꾸기’를 눌러 고친 뒤, ‘이대로 주문하기’를 눌러 주세요",
+      "coach": { "title": "주문 확인", "body": "내용이 할 일과 같은지 보고 눌러 주세요. 실제로 주문되지 않아요." },
+      "confirmLabel": "이대로 주문하기",
+      "cancelLabel": "주문 취소하고 처음부터"
+    }
+  ]
+}

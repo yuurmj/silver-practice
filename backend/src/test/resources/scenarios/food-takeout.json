@@ -1,0 +1,63 @@
+{
+  "id": "food-takeout",
+  "title": "음식 포장 주문",
+  "subtitle": "메뉴 · 수량 · 받는 시간",
+  "order": 3,
+  "active": true,
+  "defaultTargets": { "menu": "kimbap", "count": 2, "pickup": "now" },
+  "steps": [
+    {
+      "id": "menu",
+      "type": "single-choice",
+      "label": "메뉴 고르기",
+      "resultLabel": "메뉴",
+      "summaryLabel": "메뉴",
+      "question": "메뉴를 골라 주세요",
+      "explain": "포장할 음식을 고르는 단계예요.",
+      "hint": "‘{target}’ 칸을 누르면 아래 다음 버튼이 켜져요",
+      "coach": { "title": "메뉴 선택", "body": "할 일에 적힌 ‘{target}’ 칸을 눌러 주세요." },
+      "layout": "row2",
+      "options": [
+        { "id": "kimbap", "title": "김밥", "sub": "한 줄" },
+        { "id": "tteokbokki", "title": "떡볶이", "sub": "1인분" }
+      ]
+    },
+    {
+      "id": "count",
+      "type": "count",
+      "label": "수량 정하기",
+      "resultLabel": "수량",
+      "summaryLabel": "수량",
+      "question": "몇 개를 포장할지 정해 주세요",
+      "explain": "+ 를 누르면 하나씩 늘어요.",
+      "hint": "‘{target}’에 맞추면 아래 다음 버튼이 켜져요",
+      "unit": "개",
+      "min": 1,
+      "max": 5,
+      "start": 1
+    },
+    {
+      "id": "pickup",
+      "type": "time-choice",
+      "label": "받는 시간 고르기",
+      "resultLabel": "받는 시간",
+      "summaryLabel": "받는 시간",
+      "question": "언제 받으실지 골라 주세요",
+      "explain": "음식을 받을 시간을 고르는 단계예요.",
+      "layout": "row2",
+      "options": [
+        { "id": "now", "title": "지금 바로", "sub": "10분 뒤" },
+        { "id": "later", "title": "30분 뒤", "sub": "천천히" }
+      ]
+    },
+    {
+      "id": "confirm",
+      "type": "confirm",
+      "label": "주문 확인",
+      "resultLabel": "주문 확인",
+      "question": "주문 내용을 확인해 주세요",
+      "confirmLabel": "이대로 주문하기",
+      "cancelLabel": "주문 취소하고 처음부터"
+    }
+  ]
+}
