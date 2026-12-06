@@ -48,6 +48,10 @@ cd backend
 | 로그인 | POST | `/auth/login` | 누구나 |
 | 로그아웃 | DELETE | `/auth/session` | 누구나 |
 | 현재 사용자 | GET | `/auth/me` | 로그인 |
+| 학습자 목록 | GET | `/instructor/learners` | 강사 |
+| 학습자 등록 | POST | `/instructor/learners` | 강사 |
+| PIN 재지정 | PUT | `/instructor/learners/{learnerId}/pin` | 강사(연결된 학습자) |
+| 연결 해제 | DELETE | `/instructor/learners/{learnerId}/link` | 강사(연결된 학습자) |
 
 ## 시나리오 추가하기 (코드 수정 없이)
 
