@@ -3,6 +3,7 @@ package com.silverpractice.backend.practice;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -23,6 +24,9 @@ import com.silverpractice.backend.practice.PracticeViews.SessionView;
 import com.silverpractice.backend.practice.PracticeViews.StartRequest;
 import com.silverpractice.backend.review.ReviewRules;
 import com.silverpractice.backend.review.ReviewTargetUpdater;
+import com.silverpractice.backend.review.WeakStepProfile;
+import com.silverpractice.backend.review.WeakStepProfileRepository;
+import com.silverpractice.backend.review.WeakStepStatus;
 import com.silverpractice.backend.scenario.Scenario;
 import com.silverpractice.backend.scenario.ScenarioRegistry;
 import com.silverpractice.backend.scenario.StepType;
@@ -43,17 +47,23 @@ public class PracticeService {
 	private final UserRepository users;
 	private final ScenarioRegistry scenarios;
 	private final SessionViewFactory views;
+	/** 한 복습 세션에 넣을 수 있는 최대 단계 수 (BR-10) */
+	public static final int MAX_REVIEW_STEPS = 3;
+
 	private final ReviewTargetUpdater reviewTargets;
+	private final WeakStepProfileRepository weakStepProfiles;
 	private final Clock clock;
 
 	public PracticeService(PracticeSessionRepository sessions, AssignmentRepository assignments, UserRepository users,
-			ScenarioRegistry scenarios, SessionViewFactory views, ReviewTargetUpdater reviewTargets, Clock clock) {
+			ScenarioRegistry scenarios, SessionViewFactory views, ReviewTargetUpdater reviewTargets,
+			WeakStepProfileRepository weakStepProfiles, Clock clock) {
 		this.sessions = sessions;
 		this.assignments = assignments;
 		this.users = users;
 		this.scenarios = scenarios;
 		this.views = views;
 		this.reviewTargets = reviewTargets;
+		this.weakStepProfiles = weakStepProfiles;
 		this.clock = clock;
 	}
 
@@ -174,6 +184,62 @@ public class PracticeService {
 		}
 		sessions.saveAndFlush(s);
 		return views.sessionView(s, scenario);
+	}
+
+	// ---- 부분 복습 (SC-06) ----
+
+	/**
+	 * 결과 화면에서 고른 '다시 연습할 단계'(1~3개)로 복습 세션을 만든다 (UC-11, FR-REV-02~05, BR-09, BR-10).
+	 * 단계는 원래 시나리오 순서대로 놓고, 고르지 않은 단계의 값은 과제 목표값으로 미리 채운다.
+	 * 복습 세션은 혼자 하기 방식이고, 원래 연습 세션을 참조한다 (DR-04).
+	 */
+	public SessionView startReview(Long learnerId, Long sessionId, List<String> stepIds) {
+		PracticeSession original = own(learnerId, sessionId);
+		if (original.getStatus() != SessionStatus.COMPLETED) {
+			throw ApiException.conflict("SESSION_NOT_COMPLETED", "연습을 끝낸 뒤에 복습할 수 있어요.");
+		}
+		Assignment assignment = original.getAssignment();
+		if (assignment.isClosed()) {
+			throw ApiException.notFound("과제를 찾을 수 없어요.");
+		}
+		Scenario scenario = scenarioOf(assignment);
+
+		List<String> requested = stepIds == null ? List.of() : stepIds.stream().filter(Objects::nonNull).distinct().toList();
+		if (requested.isEmpty()) {
+			throw ApiException.badRequest("STEPS_REQUIRED", "다시 연습할 단계를 골라 주세요.");
+		}
+		if (requested.size() > MAX_REVIEW_STEPS) {
+			throw ApiException.badRequest("TOO_MANY_STEPS", "한 번에 3개까지 고를 수 있어요.");
+		}
+		List<String> targets = weakStepTargets(assignment.getId());
+		List<String> notTargets = requested.stream().filter(id -> !targets.contains(id)).toList();
+		if (!notTargets.isEmpty()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_REVIEW_TARGET", "다시 연습할 단계 목록에 없는 단계예요.",
+					Map.of("invalidStepIds", notTargets));
+		}
+
+		List<String> ordered = scenario.stepIds().stream().filter(requested::contains).toList();
+		Map<String, Object> prefilled = new LinkedHashMap<>();
+		for (Scenario.Step step : scenario.targetSteps()) {
+			if (!ordered.contains(step.id())) {
+				prefilled.put(step.id(), assignment.getTargets().get(step.id()));
+			}
+		}
+
+		PracticeSession root = original.getKind() == SessionKind.REVIEW && original.getOriginalSession() != null
+				? original.getOriginalSession()
+				: original;
+		Instant now = clock.instant();
+		abortOthers(assignment, null, now);
+		PracticeSession review = new PracticeSession(assignment, PracticeMode.SOLO, SessionKind.REVIEW, root, ordered, prefilled, now);
+		sessions.save(review);
+		return views.sessionView(review, scenario);
+	}
+
+	private List<String> weakStepTargets(Long assignmentId) {
+		return weakStepProfiles.findByAssignmentIdAndStatus(assignmentId, WeakStepStatus.TARGET).stream()
+				.map(WeakStepProfile::getStepId)
+				.toList();
 	}
 
 	// ---- 연습 저장 ----
