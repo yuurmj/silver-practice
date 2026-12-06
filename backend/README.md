@@ -54,6 +54,7 @@ cd backend
 | 연결 해제 | DELETE | `/instructor/learners/{learnerId}/link` | 강사(연결된 학습자) |
 | 시나리오 목록 | GET | `/instructor/scenarios` | 강사 |
 | 과제 배정 | POST | `/instructor/assignments` | 강사(연결된 학습자) |
+| 학습자 결과 | GET | `/instructor/learners/{learnerId}/results` | 강사(연결된 학습자) |
 | 학습자 홈 | GET | `/learner/home` | 학습자 |
 | 연습 시나리오 조회 | GET | `/learner/scenarios/{scenarioId}?assignmentId=` | 학습자 |
 | 연습 시작 | POST | `/learner/sessions` | 학습자 |
