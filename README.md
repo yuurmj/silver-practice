@@ -12,9 +12,27 @@ npm run build    # 타입 검사 + 빌드
 npm run lint
 ```
 
+### 백엔드
+
+JDK 21 필요
+
+```powershell
+# Windows PowerShell
+cd backend
+.\mvnw.cmd spring-boot:run  # 개발 서버
+.\mvnw.cmd clean verify     # 빌드
+```
+
+```bash
+# macOS · Linux
+cd backend
+sh ./mvnw spring-boot:run   # 개발 서버
+sh ./mvnw clean verify      # 빌드
+```
+
 ## 기술 스택
 
-Vite + React + TypeScript, react-router, zustand (프론트엔드). 백엔드 스택은 미정이에요.
+Vite + React + TypeScript, react-router, zustand (프론트엔드). Java 21 + Spring Boot 4.2.0 + Maven Wrapper (백엔드).
 
 ## 폴더 구조
 
@@ -25,6 +43,9 @@ Vite + React + TypeScript, react-router, zustand (프론트엔드). 백엔드 �
 - `src/styles`: 디자인 토큰 (Figma 스타일 기준)
 - `src/mocks`: 시나리오 데이터와 가짜 API
 - `src/types`: 공용 타입
+- `backend/pom.xml`: Java 버전과 서버 의존성
+- `backend/src/main/java/com/silverpractice/backend`: Spring Boot 진입점
+- `backend/src/main/resources/application.properties`: 공통 서버 설정
 
 ## 브랜치 규칙
 
