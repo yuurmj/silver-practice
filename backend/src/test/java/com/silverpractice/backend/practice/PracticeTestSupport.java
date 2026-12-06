@@ -87,6 +87,28 @@ public abstract class PracticeTestSupport extends IntegrationTestSupport {
 		submit(sessionId, "confirm", null);
 	}
 
+	protected JsonNode complete(String sessionId) throws Exception {
+		return body(putJson("/api/v1/learner/sessions/" + sessionId + "/completion", null, learner)
+				.andExpect(status().isOk()).andReturn());
+	}
+
+	/** 카페 주문 혼자 하기 1회를 끝까지: 온도 단계에서만 지정한 횟수만큼 틀린다 */
+	protected JsonNode soloCafeWithTemperatureErrors(String assignmentId, int temperatureErrors, int temperatureHints) throws Exception {
+		String id = startWithAssignment("solo", assignmentId).get("id").asString();
+		submit(id, "drink", "latte");
+		for (int i = 0; i < temperatureErrors; i++) {
+			submit(id, "temperature", "ice");
+		}
+		for (int i = 0; i < temperatureHints; i++) {
+			act(id, "hint", "temperature", null);
+		}
+		submit(id, "temperature", "hot");
+		submit(id, "size", "large");
+		submit(id, "place", "dine-in");
+		submit(id, "confirm", null);
+		return complete(id);
+	}
+
 	protected long elapsedMs(String sessionId, String stepId) {
 		return jdbc.queryForObject("SELECT elapsed_ms FROM step_attempt WHERE session_id = ? AND step_id = ?", Long.class,
 				Long.valueOf(sessionId), stepId);

@@ -21,6 +21,8 @@ import com.silverpractice.backend.practice.PracticeViews.ScenarioView;
 import com.silverpractice.backend.practice.PracticeViews.SessionSummary;
 import com.silverpractice.backend.practice.PracticeViews.SessionView;
 import com.silverpractice.backend.practice.PracticeViews.StartRequest;
+import com.silverpractice.backend.review.ReviewRules;
+import com.silverpractice.backend.review.ReviewTargetUpdater;
 import com.silverpractice.backend.scenario.Scenario;
 import com.silverpractice.backend.scenario.ScenarioRegistry;
 import com.silverpractice.backend.scenario.StepType;
@@ -41,15 +43,17 @@ public class PracticeService {
 	private final UserRepository users;
 	private final ScenarioRegistry scenarios;
 	private final SessionViewFactory views;
+	private final ReviewTargetUpdater reviewTargets;
 	private final Clock clock;
 
 	public PracticeService(PracticeSessionRepository sessions, AssignmentRepository assignments, UserRepository users,
-			ScenarioRegistry scenarios, SessionViewFactory views, Clock clock) {
+			ScenarioRegistry scenarios, SessionViewFactory views, ReviewTargetUpdater reviewTargets, Clock clock) {
 		this.sessions = sessions;
 		this.assignments = assignments;
 		this.users = users;
 		this.scenarios = scenarios;
 		this.views = views;
+		this.reviewTargets = reviewTargets;
 		this.clock = clock;
 	}
 
@@ -126,6 +130,50 @@ public class PracticeService {
 		return sessions.findByLearnerIdOrderByStartedAtDescIdDesc(learnerId).stream()
 				.map(s -> views.summary(s, scenarios.find(s.getAssignment().getScenarioId()).map(Scenario::title).orElse(s.getAssignment().getScenarioId())))
 				.toList();
+	}
+
+	// ---- 연습 완료 (SC-05) ----
+
+	/**
+	 * 마지막 단계까지 통과한 세션을 완료하고 복습 대상을 갱신한다 (FR-PRC-09, BR-03, BR-05, BR-06, BR-09).
+	 * 같은 세션에 완료 요청을 여러 번 보내도 처음 한 번만 반영하고, 그 뒤에는 같은 결과를 돌려준다 (NFR-14, DR-05).
+	 */
+	public SessionView complete(Long learnerId, Long sessionId) {
+		PracticeSession s = own(learnerId, sessionId);
+		Scenario scenario = scenarioOf(s.getAssignment());
+		if (s.getStatus() == SessionStatus.COMPLETED) {
+			return views.sessionView(s, scenario);
+		}
+		if (s.getStatus() == SessionStatus.ABORTED) {
+			throw ApiException.conflict("SESSION_ABORTED", "멈춘 연습이에요. 이어 하기를 눌러 주세요.");
+		}
+		if (!s.isFinished()) {
+			throw new ApiException(HttpStatus.CONFLICT, "SESSION_NOT_FINISHED", "아직 남은 단계가 있어요.",
+					Map.of("currentStepId", s.getCurrentStepId()));
+		}
+
+		Instant now = clock.instant();
+		List<String> selected = new ArrayList<>();
+		List<String> released = new ArrayList<>();
+		boolean applies = s.countsForReview();
+		if (applies) {
+			for (String stepId : s.getStepIds()) {
+				StepAttempt attempt = s.findAttempt(stepId).orElseThrow();
+				ReviewRules.Decision decision = reviewTargets.apply(s.getAssignment(), stepId, attempt.getErrorCount(), attempt.getHintCount(), now);
+				if (decision == ReviewRules.Decision.SELECT) {
+					selected.add(stepId);
+				}
+				else if (decision == ReviewRules.Decision.RELEASE) {
+					released.add(stepId);
+				}
+			}
+		}
+		s.complete(now, applies, selected, released);
+		if (s.getKind() == SessionKind.PRACTICE) {
+			s.getAssignment().markCompleted(now);
+		}
+		sessions.saveAndFlush(s);
+		return views.sessionView(s, scenario);
 	}
 
 	// ---- 연습 저장 ----

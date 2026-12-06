@@ -1,6 +1,9 @@
 package com.silverpractice.backend.practice;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -55,5 +58,18 @@ public class PracticeController {
 	@PatchMapping("/sessions/{sessionId}")
 	public ActionResult act(@AuthenticationPrincipal AuthUser me, @PathVariable Long sessionId, @RequestBody ActionRequest body) {
 		return practiceService.act(me.id(), sessionId, body);
+	}
+
+	/**
+	 * 연습 완료 (본문 없음). 같은 요청이 동시에 두 번 와서 하나가 충돌하면, 다시 읽어 이미 완료된 결과를 돌려준다 (NFR-14).
+	 */
+	@PutMapping("/sessions/{sessionId}/completion")
+	public SessionView complete(@AuthenticationPrincipal AuthUser me, @PathVariable Long sessionId) {
+		try {
+			return practiceService.complete(me.id(), sessionId);
+		}
+		catch (ObjectOptimisticLockingFailureException | DataIntegrityViolationException e) {
+			return practiceService.complete(me.id(), sessionId);
+		}
 	}
 }
