@@ -60,6 +60,13 @@ public class PracticeController {
 		return practiceService.act(me.id(), sessionId, body);
 	}
 
+	/** 부분 복습 시작 (SC-06). 원래 세션 id와 다시 연습할 단계 1~3개 */
+	@PostMapping("/sessions/{sessionId}/reviews")
+	public ResponseEntity<SessionView> startReview(@AuthenticationPrincipal AuthUser me, @PathVariable Long sessionId,
+			@RequestBody PracticeViews.ReviewRequest body) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(practiceService.startReview(me.id(), sessionId, body.stepIds()));
+	}
+
 	/**
 	 * 연습 완료 (본문 없음). 같은 요청이 동시에 두 번 와서 하나가 충돌하면, 다시 읽어 이미 완료된 결과를 돌려준다 (NFR-14).
 	 */
