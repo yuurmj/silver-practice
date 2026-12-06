@@ -52,6 +52,8 @@ cd backend
 | 학습자 등록 | POST | `/instructor/learners` | 강사 |
 | PIN 재지정 | PUT | `/instructor/learners/{learnerId}/pin` | 강사(연결된 학습자) |
 | 연결 해제 | DELETE | `/instructor/learners/{learnerId}/link` | 강사(연결된 학습자) |
+| 시나리오 목록 | GET | `/instructor/scenarios` | 강사 |
+| 과제 배정 | POST | `/instructor/assignments` | 강사(연결된 학습자) |
 
 ## 시나리오 추가하기 (코드 수정 없이)
 
