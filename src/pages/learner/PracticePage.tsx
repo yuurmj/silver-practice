@@ -404,6 +404,7 @@ export function PracticeRun({ scenario, learnerId, mode, review = false, editGoa
                 body={step.coach.body}
                 side="below"
                 align="end"
+                arrowInset={60}
                 {...coachActions}
               />
             )}
