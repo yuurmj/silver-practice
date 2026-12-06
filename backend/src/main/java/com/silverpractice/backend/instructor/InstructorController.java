@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.silverpractice.backend.auth.AuthUser;
+import com.silverpractice.backend.instructor.InstructorDtos.CreatedAssignment;
 import com.silverpractice.backend.instructor.InstructorDtos.LearnerList;
+import com.silverpractice.backend.instructor.InstructorDtos.NewAssignmentRequest;
+import com.silverpractice.backend.instructor.InstructorDtos.ScenarioList;
 import com.silverpractice.backend.instructor.InstructorDtos.LearnerSummary;
 import com.silverpractice.backend.instructor.InstructorDtos.NewLearnerRequest;
 import com.silverpractice.backend.instructor.InstructorDtos.PinRequest;
@@ -26,9 +29,11 @@ import jakarta.validation.Valid;
 public class InstructorController {
 
 	private final InstructorLearnerService learnerService;
+	private final AssignmentService assignmentService;
 
-	public InstructorController(InstructorLearnerService learnerService) {
+	public InstructorController(InstructorLearnerService learnerService, AssignmentService assignmentService) {
 		this.learnerService = learnerService;
+		this.assignmentService = assignmentService;
 	}
 
 	// ---- SC-08 강사 홈 ----
@@ -53,5 +58,17 @@ public class InstructorController {
 	public ResponseEntity<Void> unlink(@AuthenticationPrincipal AuthUser me, @PathVariable Long learnerId) {
 		learnerService.unlink(me.id(), learnerId);
 		return ResponseEntity.noContent().build();
+	}
+
+	// ---- SC-09 과제 배정 ----
+
+	@GetMapping("/scenarios")
+	public ScenarioList listScenarios() {
+		return new ScenarioList(assignmentService.listScenarios());
+	}
+
+	@PostMapping("/assignments")
+	public ResponseEntity<CreatedAssignment> createAssignments(@AuthenticationPrincipal AuthUser me, @RequestBody NewAssignmentRequest body) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(assignmentService.create(me.id(), body));
 	}
 }
