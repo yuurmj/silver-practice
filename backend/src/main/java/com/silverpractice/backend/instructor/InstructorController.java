@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.silverpractice.backend.auth.AuthUser;
 import com.silverpractice.backend.instructor.InstructorDtos.CreatedAssignment;
 import com.silverpractice.backend.instructor.InstructorDtos.LearnerList;
+import com.silverpractice.backend.instructor.InstructorDtos.LearnerResults;
 import com.silverpractice.backend.instructor.InstructorDtos.NewAssignmentRequest;
 import com.silverpractice.backend.instructor.InstructorDtos.ScenarioList;
 import com.silverpractice.backend.instructor.InstructorDtos.LearnerSummary;
@@ -30,10 +31,20 @@ public class InstructorController {
 
 	private final InstructorLearnerService learnerService;
 	private final AssignmentService assignmentService;
+	private final InstructorResultService resultService;
 
-	public InstructorController(InstructorLearnerService learnerService, AssignmentService assignmentService) {
+	public InstructorController(InstructorLearnerService learnerService, AssignmentService assignmentService,
+			InstructorResultService resultService) {
 		this.learnerService = learnerService;
 		this.assignmentService = assignmentService;
+		this.resultService = resultService;
+	}
+
+	// ---- SC-10 강사 결과 ----
+
+	@GetMapping("/learners/{learnerId}/results")
+	public LearnerResults results(@AuthenticationPrincipal AuthUser me, @PathVariable Long learnerId) {
+		return resultService.results(me.id(), learnerId);
 	}
 
 	// ---- SC-08 강사 홈 ----
