@@ -3,7 +3,7 @@ import { SCENARIOS } from './scenarios'
 
 // 개발용 가짜 데이터. 백엔드가 붙으면 이 파일은 지운다.
 export async function mockGetLearnerHome(learnerId: string): Promise<LearnerHome> {
-  if (learnerId !== 'learner-1') throw new Error('알 수 없는 학습자')
+  void learnerId // 서버로 로그인한 학습자도 같은 연습 데이터를 쓴다 (학습자 연습 API 연결 전까지)
   return {
     name: '김순자',
     assignment: {

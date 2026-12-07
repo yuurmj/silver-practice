@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import { logout } from '../../lib/auth'
 import { useSession } from '../../lib/session'
 import { useSettings, type IdleSeconds, type TextSize } from '../../lib/settings'
 import { useGoBack } from '../../lib/useGoBack'
@@ -102,6 +103,7 @@ export default function SettingsPage() {
           secondary={{
             label: '로그아웃',
             onClick: () => {
+              void logout()
               setLearnerId(null)
               navigate('/', { replace: true })
             },
