@@ -172,4 +172,50 @@ class ReviewTest extends PracticeTestSupport {
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.code").value("SESSION_NOT_COMPLETED"));
 	}
+
+	@Test
+	void 복습_준비_정보는_서버_기록_기준의_복습_대상과_가장_최근_완료_세션을_준다_FR_REV_01() throws Exception {
+		String assignmentId = assign("cafe", CAFE_TARGETS);
+		String first = soloCafeWithTemperatureErrors(assignmentId, 2, 0).get("id").asString();
+		String second = soloCafeWithTemperatureErrors(assignmentId, 0, 0).get("id").asString();
+
+		getJson("/api/v1/learner/review-plan?scenarioId=cafe&assignmentId=" + assignmentId, learner)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.assignmentId").value(assignmentId))
+				.andExpect(jsonPath("$.originalSessionId").value(second))
+				.andExpect(jsonPath("$.reviewSteps[0].stepId").value("temperature"))
+				.andExpect(jsonPath("$.reviewSteps[0].label").value("온도"))
+				.andExpect(jsonPath("$.reviewSteps[0].reasons[0].kind").value("errors"))
+				.andExpect(jsonPath("$.reviewSteps[0].reasons[0].count").value(2))
+				// 두 번째 연습에서 오류 없이 한 번 해냄 (BR-05: 한 번 더 해내면 빠진다)
+				.andExpect(jsonPath("$.reviewSteps[0].consecutiveCleanCount").value(1));
+		assertThat(first).isNotEqualTo(second);
+	}
+
+	@Test
+	void 과제_없이_한_연습은_자율_연습_과제로_찾고_없으면_빈_목록() throws Exception {
+		getJson("/api/v1/learner/review-plan?scenarioId=cafe", learner)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.assignmentId").isEmpty())
+				.andExpect(jsonPath("$.originalSessionId").isEmpty())
+				.andExpect(jsonPath("$.reviewSteps").isEmpty());
+
+		String id = startSelf("solo", "cafe").get("id").asString();
+		act(id, "hint", "drink", null);
+		submit(id, "drink", "latte");
+		submit(id, "temperature", "hot");
+		submit(id, "size", "large");
+		submit(id, "place", "dine-in");
+		submit(id, "confirm", null);
+		complete(id);
+
+		getJson("/api/v1/learner/review-plan?scenarioId=cafe", learner)
+				.andExpect(jsonPath("$.originalSessionId").value(id))
+				.andExpect(jsonPath("$.reviewSteps[0].stepId").value("drink"))
+				.andExpect(jsonPath("$.reviewSteps[0].reasons[0].kind").value("hints"));
+		// 다른 시나리오의 과제 id를 섞으면 404
+		String assignmentId = assign("reservation", Map.of("date", "dec-4", "time", "18", "people", 2));
+		getJson("/api/v1/learner/review-plan?scenarioId=cafe&assignmentId=" + assignmentId, learner)
+				.andExpect(status().isNotFound());
+	}
 }

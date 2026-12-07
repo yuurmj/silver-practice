@@ -103,11 +103,17 @@ export function targetAnswer(step: PracticeStep): Answer | undefined {
 /**
  * 시나리오. 서버에서는 과제 id를 주면 그 과제의 목표값으로(정답·할 일 문구·안내), 없으면 시나리오 기본 목표로 채워 준다 (DR-01, FR-SCN-04).
  */
+/** 서버에서 받은 시나리오의 단계 순서. 서버 상태로 화면을 다시 맞출 때 단계 위치(index)를 찾는 데 쓴다 (lib/practiceServer.ts) */
+const stepOrders = new Map<string, string[]>()
+
+export const stepOrderOf = (scenarioId: string): string[] | undefined => stepOrders.get(scenarioId)
+
 export async function getPracticeScenario(scenarioId: string, assignmentId?: string): Promise<PracticeScenario | null> {
   if (!usesServer) return mockGetPracticeScenario(scenarioId)
   const query = assignmentId ? `?assignmentId=${encodeURIComponent(assignmentId)}` : ''
   try {
     const data = await serverRequest<PracticeScenario>(`/learner/scenarios/${encodeURIComponent(scenarioId)}${query}`)
+    stepOrders.set(data.id, data.steps.map((st) => st.id))
     return { id: data.id, name: data.name, task: data.task, steps: data.steps }
   } catch (e) {
     if (e instanceof ServerError && e.status === 404) return null

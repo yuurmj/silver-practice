@@ -60,6 +60,13 @@ public class PracticeController {
 		return practiceService.act(me.id(), sessionId, body);
 	}
 
+	/** 부분 복습 준비 (SC-06): 지금 다시 연습할 단계와, 복습을 시작할 원래 세션. assignmentId가 없으면 자율 연습 */
+	@GetMapping("/review-plan")
+	public PracticeViews.ReviewPlan reviewPlan(@AuthenticationPrincipal AuthUser me, @RequestParam String scenarioId,
+			@RequestParam(required = false) Long assignmentId) {
+		return practiceService.reviewPlan(me.id(), scenarioId, assignmentId);
+	}
+
 	/** 부분 복습 시작 (SC-06). 원래 세션 id와 다시 연습할 단계 1~3개 */
 	@PostMapping("/sessions/{sessionId}/reviews")
 	public ResponseEntity<SessionView> startReview(@AuthenticationPrincipal AuthUser me, @PathVariable Long sessionId,

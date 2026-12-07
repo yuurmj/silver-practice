@@ -6,12 +6,19 @@ import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
 import Notice from '../../components/ui/Notice'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
-import { buildReviewSetup, collectReviewTargets, MAX_REVIEW_STEPS } from '../../lib/practiceResult'
+import { buildReviewSetup, collectReviewTargets, MAX_REVIEW_STEPS, type ReviewTarget } from '../../lib/practiceResult'
 import { reviewKey, runKey, useRuns, type Run } from '../../lib/practiceRun'
+import { getReviewPlan, whenSaved, type ReviewPlan } from '../../lib/practiceServer'
+import { usesServer } from '../../lib/server'
 import { useSession } from '../../lib/session'
 import { PracticeRun } from './PracticePage'
 import practice from './PracticePage.module.css'
 import styles from './ReviewPage.module.css'
+
+/** 서버가 알려 준 뽑힌 이유를 문구로 (예: "오답 2번 · 힌트 1번") */
+function serverReasonText(reasons: ReviewPlan['reviewSteps'][number]['reasons']): string {
+  return reasons.map((r) => (r.kind === 'errors' ? `오답 ${r.count}번` : `힌트 ${r.count}번`)).join(' · ')
+}
 
 export default function ReviewPage() {
   const { scenarioId = '' } = useParams()
@@ -26,6 +33,10 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState<string[] | null>(null)
   const [tooMany, setTooMany] = useState(false)
   const assignmentId = learnerId ? runs[runKey(learnerId, scenarioId)]?.assignmentId : undefined
+  /** 서버 모드: 서버 기록 기준의 다시 연습할 단계 (undefined: 불러오는 중) */
+  const [serverTargets, setServerTargets] = useState<ReviewTarget[] | undefined>(undefined)
+  const mainVersion = learnerId ? runs[runKey(learnerId, scenarioId)]?.updatedAt : undefined
+  const reviewStatus = learnerId ? runs[reviewKey(learnerId, scenarioId)]?.status : undefined
 
   useEffect(() => {
     let cancelled = false
@@ -38,9 +49,36 @@ export default function ReviewPage() {
     }
   }, [scenarioId, assignmentId])
 
+  useEffect(() => {
+    if (!usesServer || !learnerId || !scenario) return
+    let cancelled = false
+    // 방금 끝낸 연습을 서버가 반영한 뒤에 읽는다
+    Promise.all([whenSaved(runKey(learnerId, scenario.id)), whenSaved(reviewKey(learnerId, scenario.id))])
+      .then(() => getReviewPlan(scenario.id, assignmentId))
+      .then((plan) => {
+        if (cancelled) return
+        setServerTargets(
+          plan.reviewSteps.map((t) => ({
+            stepId: t.stepId,
+            label: scenario.steps.find((st) => st.id === t.stepId)?.label ?? t.label,
+            reason: serverReasonText(t.reasons),
+            streak: t.consecutiveCleanCount,
+          })),
+        )
+      })
+      .catch((e) => {
+        console.warn('[ReviewPage] 다시 연습할 단계를 서버에서 불러오지 못했어요', e)
+        if (!cancelled) setServerTargets([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [learnerId, scenario, assignmentId, mainVersion, reviewStatus])
+
   if (!learnerId) return <Navigate to="/" replace />
   if (scenario === null) return <Navigate to="/home" replace />
   if (!scenario) return null
+  if (usesServer && serverTargets === undefined) return null
 
   const rKey = reviewKey(learnerId, scenario.id)
   const mKey = runKey(learnerId, scenario.id)
@@ -54,7 +92,8 @@ export default function ReviewPage() {
   const allRuns = [runs[mKey], ...(history[mKey] ?? []), runs[rKey], ...(history[rKey] ?? [])].filter(
     (r): r is Run => Boolean(r),
   )
-  const targets = collectReviewTargets(scenario, allRuns)
+  // 서버 모드에서는 서버가 정한 목록을 쓴다(다른 기기에서 한 연습도 반영, 서버가 받아 주는 단계만 고를 수 있음)
+  const targets = usesServer && serverTargets ? serverTargets : collectReviewTargets(scenario, allRuns)
   const chosen = selected ?? targets.slice(0, MAX_REVIEW_STEPS).map((t) => t.stepId)
 
   const toggle = (stepId: string) => {
