@@ -1,0 +1,35 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 8px;
+  border-radius: 6px;
+  background: var(--color-line);
+}
+
+.done {
+  background: var(--color-primary);
+}
+
+.current {
+  height: 12px;
+  background: var(--color-primary);
+}
+
+.label {
+  margin: 0;
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
