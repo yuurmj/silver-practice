@@ -9,6 +9,7 @@
   --color-line: #e6e1d7; /* 선/기본 */
   --color-primary: #4f6b3f; /* 주요/기본 */
   --color-accent: #6b4a2e; /* 강조/갈색 */
+  --color-stage: #d9d3c5; /* PC에서 화면 카드 뒤 바탕 (Figma 팔레트 밖, 개발용) */
 
   /* 글꼴 */
   --font-sans: 'Noto Sans KR Variable', 'Noto Sans KR', system-ui, sans-serif;

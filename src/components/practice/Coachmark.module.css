@@ -1,0 +1,90 @@
+.coach {
+  /* 어둡게(z-index 10) 위로 올린다 */
+  position: relative;
+  z-index: 11;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 20px;
+  background: var(--color-surface);
+  border-radius: 20px;
+  color: var(--color-text);
+  text-align: left;
+  word-break: keep-all;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+  /* 스크롤해서 보여 줄 때 아래에 여백을 남긴다 */
+  scroll-margin-bottom: 24px;
+}
+
+/*
+ * 눌러야 할 곳과의 간격: 위아래 칸 사이 간격(.content 24px, 아래 줄 12px)을 빼고 Figma의 28px / 32px에 맞춘다.
+ */
+.below {
+  margin-top: 4px;
+}
+
+.above {
+  margin-bottom: 20px;
+}
+
+.start {
+  align-self: flex-start;
+}
+
+.center {
+  align-self: center;
+}
+
+.end {
+  align-self: flex-end;
+}
+
+.title,
+.body {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  line-height: var(--lh);
+}
+
+.title {
+  font-weight: 700;
+}
+
+.body {
+  font-weight: 500;
+}
+
+/* 두 버튼이 한 줄에 안 들어갈 만큼 글자가 크면 아래로 내려간다 */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 한 줄에 들어가면 똑같은 폭으로 나란히, 안 들어가면 한 줄씩 */
+.buttons > button {
+  flex: 1 1 calc(50% - 6px);
+  min-width: max-content;
+}
+
+/* 말풍선 꼬리: 가운데에서 눌러야 할 곳을 가리킨다 */
+.arrow {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  background: var(--color-surface);
+  transform: translateX(-50%);
+}
+
+.below .arrow {
+  top: -11px;
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.above .arrow {
+  bottom: -11px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}

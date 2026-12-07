@@ -1,0 +1,165 @@
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/*
+ * 머리 줄: 왼쪽 오늘 날짜, 오른쪽 설정 버튼(톱니 + 글자, 테두리로 버튼임을 보이게).
+ * 서비스 이름이 정해지면 날짜 자리에 함께 둔다.
+ */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 72px;
+  padding: 12px 16px 0 24px;
+}
+
+.today {
+  margin: 0;
+  font-size: var(--fs-text);
+  font-weight: 500;
+  color: var(--color-text-sub);
+}
+
+.settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-button);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.gear {
+  width: 1em;
+  height: 1em;
+}
+
+/* 블록 사이는 32px, 블록 안은 4~16px로 묶어서 같은 덩어리가 한눈에 보이게 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 16px 24px 32px;
+  word-break: keep-all;
+}
+
+.greeting {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+/* 선생님이 내 주신 연습 */
+.assignment {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: var(--color-primary);
+  border-radius: 20px;
+  color: #fff;
+}
+
+.assignmentLabel {
+  margin: 0;
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.assignmentTitle {
+  margin: 4px 0 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.assignmentSummary {
+  margin-top: 12px;
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.assignmentSummary p {
+  margin: 0;
+}
+
+.assignmentButton {
+  margin-top: 24px;
+}
+
+/* 다시 연습할 단계, 다른 연습 */
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.sectionText {
+  margin: 8px 0 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}
+
+.sectionButton {
+  margin-top: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--color-surface-soft);
+  border: 0;
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowName {
+  font-size: var(--fs-title-md);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.rowSub {
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+}

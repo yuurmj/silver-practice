@@ -1,0 +1,35 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--color-surface-soft);
+  border-radius: var(--radius-input);
+  font-weight: 500;
+  word-break: keep-all;
+}
+
+.name {
+  flex: none;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+
+.task {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-title-md);
+  line-height: var(--lh);
+}
+
+/* 좁은 화면(또는 큰 글자)에서는 "할 일"을 윗줄에 둔다 */
+@container (max-width: 520px) {
+  .banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
