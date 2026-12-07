@@ -1,0 +1,98 @@
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 24px;
+  word-break: keep-all;
+}
+
+.greeting {
+  margin: 0;
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.subtitle,
+.note {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: 16px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 14px 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.result,
+.success,
+.badge {
+  flex: none;
+  max-width: 60%;
+  border-radius: 10px;
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+  text-align: right;
+}
+
+.result {
+  color: var(--color-text-sub);
+}
+
+/* 한 번에 해낸 단계: 초록 굵은 글자 */
+.success {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 다시 연습할 단계: 갈색 글자 + 연한 면 */
+.badge {
+  padding: 6px 12px;
+  background: var(--color-surface-soft);
+  color: var(--color-accent);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 28px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-line);
+  word-break: keep-all;
+}

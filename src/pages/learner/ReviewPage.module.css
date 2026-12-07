@@ -1,0 +1,78 @@
+.lead {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 고를 수 있는 단계 한 줄. 고르면 선택지 칸처럼 초록 테두리 + "선택됨" */
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  min-height: 88px;
+  padding: 16px 24px;
+  background: var(--color-surface-soft);
+  /* 고른 표시(4px 테두리)가 줄 크기를 바꾸지 않도록 자리를 잡아 둔다 */
+  border: 4px solid transparent;
+  border-radius: 16px;
+  color: var(--color-text);
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.selected {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+.optionText {
+  display: flex;
+  flex: 1 1 12em;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.optionReason {
+  color: var(--color-accent);
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.markOn,
+.markOff {
+  flex: none;
+  font-size: var(--fs-text);
+  line-height: var(--lh);
+}
+
+.markOn {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.markOff {
+  color: var(--color-text-sub);
+  font-weight: 500;
+}
