@@ -26,24 +26,26 @@ export default function Stepper({ value, unit, min, max, guide, onChange }: Step
   )
 
   return (
-    <div className={styles.row}>
-      <button
-        type="button"
-        className={`${styles.button} ${styles.minus}`}
-        aria-label={`${unit} 줄이기`}
-        disabled={value <= min}
-        inert={guide}
-        onClick={() => onChange(value - 1)}
-      >
-        -
-      </button>
-      <p className={styles.value} aria-live="polite">
-        {value}
-        {unit}
-      </p>
-      <Spotlight active={Boolean(guide)} locked={false}>
-        {plus}
-      </Spotlight>
+    <div className={styles.wrap}>
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={`${styles.button} ${styles.minus}`}
+          aria-label={`${unit} 줄이기`}
+          disabled={value <= min}
+          inert={guide}
+          onClick={() => onChange(value - 1)}
+        >
+          -
+        </button>
+        <p className={styles.value} aria-live="polite">
+          {value}
+          {unit}
+        </p>
+        <Spotlight active={Boolean(guide)} locked={false}>
+          {plus}
+        </Spotlight>
+      </div>
     </div>
   )
 }

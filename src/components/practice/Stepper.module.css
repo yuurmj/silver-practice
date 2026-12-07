@@ -1,3 +1,8 @@
+/* 폭(글자 크기 기준)에 따라 배치를 바꾸려고 감싼다 */
+.wrap {
+  container-type: inline-size;
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -51,4 +56,24 @@
   font-size: calc(40 / 18 * 1rem);
   font-weight: 700;
   line-height: var(--lh);
+}
+
+/* 좁거나 글자가 크면: 숫자는 윗줄 전체, - / + 버튼은 아랫줄 반씩 (숫자가 버튼에 가려지지 않게) */
+@container (max-width: 26em) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .value {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .row > :not(.value) {
+    flex: 1 1 0;
+  }
+
+  .row .button {
+    width: 100%;
+  }
 }

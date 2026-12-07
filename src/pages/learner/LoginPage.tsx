@@ -65,7 +65,7 @@ export default function LoginPage() {
 
   return (
     <form className={styles.page} onSubmit={handleSubmit} noValidate>
-      <div className={styles.content}>
+      <main className={styles.content}>
         <header className={styles.header}>
           <h1 className={styles.title}>로그인</h1>
           <p className={styles.lead}>
@@ -119,7 +119,7 @@ export default function LoginPage() {
             </Notice>
           )
         )}
-      </div>
+      </main>
 
       <footer className={styles.footer}>
         <Button type="submit" fullWidth disabled={!canSubmit}>
