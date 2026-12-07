@@ -1,0 +1,45 @@
+.dialog {
+  width: min(420px, calc(100% - 48px));
+  margin: auto;
+  padding: 24px;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 20px;
+  color: var(--color-text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  word-break: keep-all;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-title-md);
+  font-weight: 700;
+  line-height: var(--lh);
+}
+
+.body {
+  font-size: var(--fs-text);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.body p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}

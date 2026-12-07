@@ -9,24 +9,30 @@
   --color-line: #e6e1d7; /* 선/기본 */
   --color-primary: #4f6b3f; /* 주요/기본 */
   --color-accent: #6b4a2e; /* 강조/갈색 */
+  --color-stage: #d9d3c5; /* PC에서 화면 카드 뒤 바탕 (Figma 팔레트 밖, 개발용) */
 
   /* 글꼴 */
   --font-sans: 'Noto Sans KR Variable', 'Noto Sans KR', system-ui, sans-serif;
 
-  /* 글자 크기: 학습자가 3단계(18/24/32) 중 선택 (NFR-04) */
+  /*
+   * 글자 크기: 학습자가 3단계(18/24/32) 중 선택 (NFR-04).
+   * html의 font-size가 바뀌므로, 글자 크기는 모두 "Figma px ÷ 18 × 1rem"으로 쓴다.
+   * (기본 18px일 때 Figma와 같은 크기가 된다.)
+   */
   --fs-body: 18px;
-  --lh-body: 1.5;
-
-  /* 글자 스타일 (Figma 기준) */
-  --fs-title-lg: 32px; /* 제목/32, line-height 48 */
-  --lh-title-lg: 48px;
-  --fs-title-md: 24px; /* 제목/24, line-height 36 */
-  --lh-title-md: 36px;
-  --fs-button: 20px; /* 버튼/20, line-height 30 */
-  --lh-button: 30px;
+  --fs-text: 1rem; /* 본문/18 */
+  --fs-button: calc(20 / 18 * 1rem); /* 버튼/20, 라벨 */
+  --fs-title-md: calc(24 / 18 * 1rem); /* 제목/24, 입력 글자 */
+  --fs-title-lg: calc(32 / 18 * 1rem); /* 제목/32 */
+  --fs-title-xl: calc(40 / 18 * 1rem); /* 제목/40 */
+  --lh: 1.5; /* Figma 줄 높이는 모두 글자 크기의 1.5배 */
 
   /* 터치 영역 최소 크기 (NFR-05) */
   --touch-min: 44px;
+
+  /* 반지름 */
+  --radius-input: 12px;
+  --radius-button: 14px;
 }
 
 /* 글자 크기 설정: <html data-text-size="normal|large|xlarge"> */
