@@ -5,6 +5,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
 import Notice from '../../components/ui/Notice'
+import { reportLoadError } from '../../lib/api'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { buildReviewSetup, collectReviewTargets, MAX_REVIEW_STEPS } from '../../lib/practiceResult'
 import { reviewKey, runKey, useRuns, type Run } from '../../lib/practiceRun'
@@ -30,7 +31,7 @@ export default function ReviewPage() {
     let cancelled = false
     getPracticeScenario(scenarioId).then((data) => {
       if (!cancelled) setScenario(data)
-    })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }

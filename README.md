@@ -32,6 +32,14 @@ sh ./mvnw clean verify      # 빌드
 
 프런트 개발 서버(5173)는 `/api`로 시작하는 요청을 백엔드(8080)로 넘긴다 (`vite.config.ts`). 프런트와 백엔드를 같이 띄우면 CORS 설정 없이 연결된다.
 
+프런트는 기본으로 가짜 데이터(`src/mocks`)를 쓴다. 백엔드와 붙여 볼 때는 이렇게 띄운다.
+
+```bash
+VITE_USE_MOCK=false npm run dev
+```
+
+연습 기록은 브라우저에 먼저 저장되고, 서버 모드에서는 `src/lib/runSync.ts`가 서버(`/api/runs`)에 따라 저장한다. API 모양은 `docs/API.md`.
+
 ## 기술 스택
 
 Vite + React + TypeScript, react-router, zustand (프론트엔드). Java 21 + Spring Boot 4.2.0 + Maven Wrapper (백엔드).

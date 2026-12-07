@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
+import { reportLoadError } from '../../lib/api'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { collectReviewTargets, pickResultRun, summarizeRun, topicParticle } from '../../lib/practiceResult'
 import { reviewKey, runKey, useRuns, type Run } from '../../lib/practiceRun'
@@ -30,7 +31,7 @@ export default function ResultPage({ review = false }: { review?: boolean }) {
     let cancelled = false
     getPracticeScenario(scenarioId).then((data) => {
       if (!cancelled) setScenario(data)
-    })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }

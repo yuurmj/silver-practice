@@ -7,6 +7,7 @@ export async function mockGetLearnerHome(learnerId: string): Promise<LearnerHome
   return {
     name: '김순자',
     assignment: {
+      assignmentId: 'asg-1',
       scenarioId: 'cafe',
       title: '카페 주문 연습',
       summaryLines: ['따뜻한 라떼 · 큰 크기', '매장에서 마시기'],

@@ -22,6 +22,8 @@ export type RunMode = 'follow' | 'solo'
 
 /** 연습 한 번(세션). 새로고침과 이어 하기를 위해 브라우저에 저장한다 (NFR-13, FR-PRC-07). */
 export type Run = {
+  /** 서버가 정한 id. 서버에 처음 저장하기 전(또는 가짜 데이터 모드)에는 없다 (docs/API.md 4장) */
+  runId?: string
   scenarioId: string
   /** 따라 하기 결과는 복습 대상 판정에 쓰지 않는다 (BR-06) */
   mode: RunMode
@@ -46,6 +48,8 @@ export type Run = {
   editFrom?: Answer
   /** 과제의 수정 목표. 선생님이 내 준 과제로 시작했을 때만 있다 (FR-EDT-07) */
   editGoal?: EditGoal
+  /** 선생님이 내 준 과제로 시작했으면 그 과제 id */
+  assignmentId?: string
 }
 
 /** 부분 복습 설정: 고른 단계, 미리 채울 값, 첫 단계 위치 */
@@ -58,6 +62,7 @@ export function blankRun(
   mode: RunMode,
   review?: ReviewSetup,
   editGoal?: EditGoal,
+  assignmentId?: string,
   now = Date.now(),
 ): Run {
   return {
@@ -68,6 +73,7 @@ export function blankRun(
     answers: { ...review?.prefill },
     ...review,
     ...(editGoal ? { editGoal } : {}),
+    ...(assignmentId ? { assignmentId } : {}),
     editing: false,
     guideClosed: [],
     guideOff: false,
@@ -84,7 +90,7 @@ type RunsState = {
   /** 지난 연습들. 처음부터 새로 시작하면 이전 연습이 여기로 옮겨진다 (NFR-16, FR-RES-02) */
   history: Record<string, Run[]>
   /** 새 연습을 시작한다. 이전 연습은 지우지 않고 보관한다: 완료한 연습은 그대로, 끝내지 못한 연습은 중단 상태로 */
-  start: (key: string, scenarioId: string, mode: RunMode, review?: ReviewSetup, editGoal?: EditGoal) => void
+  start: (key: string, scenarioId: string, mode: RunMode, review?: ReviewSetup, editGoal?: EditGoal, assignmentId?: string) => void
   /** 새로고침 뒤 다시 들어왔을 때: 단계에 머문 시간을 지금부터 다시 센다 */
   touch: (key: string) => void
   /** 중단했던 연습을 이어 한다 */
@@ -139,11 +145,11 @@ export const useRuns = create<RunsState>()(
       return {
         runs: {},
         history: {},
-        start: (key, scenarioId, mode, review, editGoal) =>
+        start: (key, scenarioId, mode, review, editGoal, assignmentId) =>
           set((s) => {
             const prev = s.runs[key]
             const kept = prev ? [...(s.history[key] ?? []), prev.status === 'completed' ? prev : { ...prev, status: 'aborted' as const }] : (s.history[key] ?? [])
-            return { runs: { ...s.runs, [key]: blankRun(scenarioId, mode, review, editGoal) }, history: { ...s.history, [key]: kept } }
+            return { runs: { ...s.runs, [key]: blankRun(scenarioId, mode, review, editGoal, assignmentId) }, history: { ...s.history, [key]: kept } }
           }),
         touch: (key) => patch(key, (run, now) => ({ ...run, stepEnteredAt: now })),
         resume: (key) => patch(key, (run, now) => ({ ...run, status: 'in_progress', stepEnteredAt: now, updatedAt: now })),

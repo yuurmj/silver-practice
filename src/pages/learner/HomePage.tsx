@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
+import { reportLoadError } from '../../lib/api'
 import { getLearnerHome, type LearnerHome } from '../../lib/learner'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { collectReviewTargets } from '../../lib/practiceResult'
@@ -47,7 +48,7 @@ export default function HomePage() {
       if (cancelled) return
       setHome(data)
       setScenarios(loaded.filter((sc): sc is PracticeScenario => sc !== null))
-    })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }

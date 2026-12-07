@@ -12,6 +12,7 @@ import TaskBanner from '../../components/practice/TaskBanner'
 import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Notice from '../../components/ui/Notice'
+import { reportLoadError } from '../../lib/api'
 import { getLearnerHome } from '../../lib/learner'
 import {
   answerSummary,
@@ -43,7 +44,9 @@ export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
   const assigned = Boolean((useLocation().state as { assigned?: boolean } | null)?.assigned)
 
   // undefined: 불러오는 중, null: 없는 시나리오
-  const [loaded, setLoaded] = useState<{ scenario: PracticeScenario | null; editGoal?: EditGoal } | undefined>(undefined)
+  const [loaded, setLoaded] = useState<
+    { scenario: PracticeScenario | null; editGoal?: EditGoal; assignmentId?: string } | undefined
+  >(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -52,9 +55,9 @@ export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
       assigned && learnerId ? getLearnerHome(learnerId) : Promise.resolve(null),
     ]).then(([scenario, home]) => {
       if (cancelled) return
-      const goal = home?.assignment?.scenarioId === scenarioId ? home.assignment.editGoal : undefined
-      setLoaded({ scenario, editGoal: goal })
-    })
+      const assignment = home?.assignment?.scenarioId === scenarioId ? home.assignment : undefined
+      setLoaded({ scenario, editGoal: assignment?.editGoal, assignmentId: assignment?.assignmentId })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }
@@ -63,7 +66,7 @@ export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
   if (!learnerId) return <Navigate to="/" replace />
   if (loaded?.scenario === null) return <Navigate to="/home" replace />
   if (!loaded?.scenario) return null
-  const { scenario, editGoal } = loaded
+  const { scenario, editGoal, assignmentId } = loaded
   return (
     <PracticeRun
       key={`${scenario.id}-${mode}`}
@@ -71,6 +74,7 @@ export default function PracticePage({ mode = 'follow' }: { mode?: RunMode }) {
       learnerId={learnerId}
       mode={mode}
       editGoal={editGoal}
+      assignmentId={assignmentId}
     />
   )
 }
@@ -104,9 +108,11 @@ type PracticeRunProps = {
   review?: boolean
   /** 과제의 수정 목표. 새 연습을 시작할 때만 쓴다 (이어 하는 연습은 저장된 값을 쓴다) */
   editGoal?: EditGoal
+  /** 과제로 시작했으면 과제 id (연습 기록에 남긴다) */
+  assignmentId?: string
 }
 
-export function PracticeRun({ scenario, learnerId, mode, review = false, editGoal }: PracticeRunProps) {
+export function PracticeRun({ scenario, learnerId, mode, review = false, editGoal, assignmentId }: PracticeRunProps) {
   const navigate = useNavigate()
   const key = review ? reviewKey(learnerId, scenario.id) : runKey(learnerId, scenario.id)
   const saved = useRuns((s) => s.runs[key])
@@ -136,9 +142,9 @@ export function PracticeRun({ scenario, learnerId, mode, review = false, editGoa
     }
     // 끝낸 연습이 있거나, 다른 방식(따라 하기 ↔ 혼자 하기)으로 하던 연습이 있으면 새로 시작한다. 이전 연습은 보관된다.
     if (!existing || existing.status === 'completed' || existing.mode !== mode)
-      state.start(key, scenario.id, mode, undefined, editGoal)
+      state.start(key, scenario.id, mode, undefined, editGoal, assignmentId)
     else if (existing.status === 'in_progress') state.touch(key)
-  }, [key, scenario.id, mode, review, editGoal])
+  }, [key, scenario.id, mode, review, editGoal, assignmentId])
 
   const { steps } = scenario
   // 다른 방식으로 하던 연습이 아직 남아 있으면(새로 시작하기 직전) 그리지 않는다
@@ -598,6 +604,9 @@ export function PracticeRun({ scenario, learnerId, mode, review = false, editGoa
                 run.reviewStepIds
                   ? { reviewStepIds: run.reviewStepIds, prefill: run.prefill ?? {}, startIndex: run.startIndex ?? 0 }
                   : undefined,
+                // 과제로 하던 연습이면 처음부터 할 때도 같은 과제(수정 목표)로
+                run.editGoal,
+                run.assignmentId,
               )
               setAsk(null)
             },

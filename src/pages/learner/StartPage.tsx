@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import TaskBanner from '../../components/practice/TaskBanner'
+import { reportLoadError } from '../../lib/api'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { runKey, useRuns, type RunMode } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
@@ -42,7 +43,7 @@ export default function StartPage() {
     let cancelled = false
     getPracticeScenario(scenarioId).then((data) => {
       if (!cancelled) setScenario(data)
-    })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }

@@ -1,4 +1,5 @@
 import { mockGetPracticeScenario } from '../mocks/practiceApi'
+import { api, ApiError, USE_MOCK } from './api'
 
 /** 선택지 한 칸 */
 export type Option = {
@@ -100,5 +101,11 @@ export function targetAnswer(step: PracticeStep): Answer | undefined {
 }
 
 export async function getPracticeScenario(scenarioId: string): Promise<PracticeScenario | null> {
-  return mockGetPracticeScenario(scenarioId)
+  if (USE_MOCK) return mockGetPracticeScenario(scenarioId)
+  try {
+    return await api<PracticeScenario>(`/scenarios/${encodeURIComponent(scenarioId)}`)
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null
+    throw e
+  }
 }

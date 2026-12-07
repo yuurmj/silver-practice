@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import Button from '../../components/ui/Button'
+import { reportLoadError } from '../../lib/api'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { useRuns, type Run } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
@@ -43,7 +44,7 @@ export default function RecordsPage() {
     Promise.all(scenarioIds.split(',').map((id) => getPracticeScenario(id))).then((list) => {
       if (cancelled) return
       setScenarios(Object.fromEntries(list.filter((sc): sc is PracticeScenario => sc !== null).map((sc) => [sc.id, sc])))
-    })
+    }).catch(reportLoadError)
     return () => {
       cancelled = true
     }
