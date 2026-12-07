@@ -1,4 +1,5 @@
 import { mockGetPracticeScenario } from '../mocks/practiceApi'
+import { ServerError, serverRequest, usesServer } from './server'
 
 /** 선택지 한 칸 */
 export type Option = {
@@ -99,6 +100,17 @@ export function targetAnswer(step: PracticeStep): Answer | undefined {
   return undefined
 }
 
-export async function getPracticeScenario(scenarioId: string): Promise<PracticeScenario | null> {
-  return mockGetPracticeScenario(scenarioId)
+/**
+ * 시나리오. 서버에서는 과제 id를 주면 그 과제의 목표값으로(정답·할 일 문구·안내), 없으면 시나리오 기본 목표로 채워 준다 (DR-01, FR-SCN-04).
+ */
+export async function getPracticeScenario(scenarioId: string, assignmentId?: string): Promise<PracticeScenario | null> {
+  if (!usesServer) return mockGetPracticeScenario(scenarioId)
+  const query = assignmentId ? `?assignmentId=${encodeURIComponent(assignmentId)}` : ''
+  try {
+    const data = await serverRequest<PracticeScenario>(`/learner/scenarios/${encodeURIComponent(scenarioId)}${query}`)
+    return { id: data.id, name: data.name, task: data.task, steps: data.steps }
+  } catch (e) {
+    if (e instanceof ServerError && e.status === 404) return null
+    throw e
+  }
 }
