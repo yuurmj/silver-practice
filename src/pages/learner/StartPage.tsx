@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/layout/TopBar'
 import TaskBanner from '../../components/practice/TaskBanner'
+import { getLearnerHome } from '../../lib/learner'
 import { getPracticeScenario, type PracticeScenario } from '../../lib/practice'
 import { runKey, useRuns, type RunMode } from '../../lib/practiceRun'
 import { useSession } from '../../lib/session'
@@ -40,13 +41,20 @@ export default function StartPage() {
 
   useEffect(() => {
     let cancelled = false
-    getPracticeScenario(scenarioId).then((data) => {
-      if (!cancelled) setScenario(data)
-    })
+    // 과제로 들어왔으면 과제의 할 일 문구가 보이도록 과제 목표로 불러온다
+    const homeLoad = assigned && learnerId ? getLearnerHome(learnerId) : Promise.resolve(null)
+    homeLoad
+      .then((home) => {
+        const assignmentId = home?.assignment?.scenarioId === scenarioId ? home.assignment.assignmentId : undefined
+        return getPracticeScenario(scenarioId, assignmentId)
+      })
+      .then((data) => {
+        if (!cancelled) setScenario(data)
+      })
     return () => {
       cancelled = true
     }
-  }, [scenarioId])
+  }, [scenarioId, assigned, learnerId])
 
   if (!learnerId) return <Navigate to="/" replace />
   if (scenario === null) return <Navigate to="/home" replace />

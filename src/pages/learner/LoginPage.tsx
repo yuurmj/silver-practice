@@ -16,7 +16,7 @@ import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const setLearnerId = useSession((s) => s.setLearnerId)
+  const signIn = useSession((s) => s.signIn)
   const [code, setCode] = useState('')
   const [pin, setPin] = useState('')
   const [failedCount, setFailedCount] = useState(0)
@@ -50,8 +50,9 @@ export default function LoginPage() {
     try {
       const result = await login(code, pin)
       if (result.ok) {
-        setLearnerId(result.learnerId)
-        navigate('/home')
+        signIn(result.userId, result.role)
+        // 역할에 맞는 첫 화면 (FR-ACC-05)
+        navigate(result.role === 'instructor' ? '/instructor' : '/home')
       } else if (result.reason === 'locked') {
         setFailedCount(MAX_FAILED_ATTEMPTS)
         setLockedUntil(result.lockedUntil)

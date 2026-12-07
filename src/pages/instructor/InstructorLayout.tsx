@@ -1,24 +1,31 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { instructorApi, instructorErrorMessage, usesInstructorServer } from '../../lib/instructorApi'
+import { useSession } from '../../lib/session'
 import styles from './Instructor.module.css'
 
 export default function InstructorLayout() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
+  const role = useSession((s) => s.role)
+  const clearSession = useSession((s) => s.setLearnerId)
 
   async function logout() {
     setSigningOut(true)
     setError('')
     try {
       await instructorApi.logout()
+      clearSession(null)
       navigate('/', { replace: true })
     } catch (reason) {
       setError(instructorErrorMessage(reason))
       setSigningOut(false)
     }
   }
+
+  // 강사로 로그인한 사람만 (학습자는 학습자 홈으로, 로그인 안 했으면 로그인 화면으로)
+  if (role !== 'instructor') return <Navigate to={role === 'learner' ? '/home' : '/'} replace />
 
   return (
     <div className={styles.shell}>
