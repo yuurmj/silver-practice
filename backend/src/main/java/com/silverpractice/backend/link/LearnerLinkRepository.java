@@ -13,6 +13,13 @@ public interface LearnerLinkRepository extends JpaRepository<LearnerLink, Long> 
 
 	Optional<LearnerLink> findFirstByLearnerIdAndPartnerIdAndTypeAndStatus(Long learnerId, Long partnerId, LinkType type, LinkStatus status);
 
+	boolean existsByLearnerIdAndPartnerIdAndTypeAndStatus(Long learnerId, Long partnerId, LinkType type, LinkStatus status);
+
+	/** 이 강사와 연결되었다가 해제된 적이 있는지 */
+	default boolean wasUnlinked(Long learnerId, Long instructorId) {
+		return existsByLearnerIdAndPartnerIdAndTypeAndStatus(learnerId, instructorId, LinkType.INSTRUCTOR, LinkStatus.UNLINKED);
+	}
+
 	default Optional<LearnerLink> findActiveInstructorLink(Long learnerId, Long instructorId) {
 		return findFirstByLearnerIdAndPartnerIdAndTypeAndStatus(learnerId, instructorId, LinkType.INSTRUCTOR, LinkStatus.ACTIVE);
 	}

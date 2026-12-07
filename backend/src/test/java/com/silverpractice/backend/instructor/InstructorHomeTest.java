@@ -6,8 +6,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -161,9 +166,55 @@ class InstructorHomeTest extends IntegrationTestSupport {
 		// 해제 후에는 강사가 접근할 수 없다
 		putJson("/api/v1/instructor/learners/" + soonja.getId() + "/pin", Map.of("pin", "5678"), instructorSession)
 				.andExpect(status().isForbidden());
+		// 해제를 한 번 더 보내도 성공하고 아무것도 바뀌지 않는다 (버튼 두 번 누름 대비)
 		deleteJson("/api/v1/instructor/learners/" + soonja.getId() + "/link", instructorSession)
-				.andExpect(status().isForbidden());
+				.andExpect(status().isNoContent());
+		assertThat(assignmentRepository.findById(done.getId()).orElseThrow().getStatus()).isEqualTo(AssignmentStatus.COMPLETED);
 		// 학습자 계정과 기록은 그대로
 		login("KA2817", "1234");
+	}
+
+	@Test
+	void 연결된_적_없는_학습자는_해제해도_403_없는_학습자는_404() throws Exception {
+		createInstructor("다른 강사", "TC0002", "1111");
+		MockHttpSession other = login("TC0002", "1111");
+		deleteJson("/api/v1/instructor/learners/" + soonja.getId() + "/link", other).andExpect(status().isForbidden());
+		deleteJson("/api/v1/instructor/learners/99999/link", instructorSession).andExpect(status().isNotFound());
+		// 다른 강사의 요청은 원래 연결에 영향이 없다
+		getJson("/api/v1/instructor/learners", instructorSession).andExpect(jsonPath("$.learners", hasSize(1)));
+	}
+
+	@Test
+	void 연결_해제와_과제_배정이_동시에_와도_끝나지_않은_과제가_남지_않는다_BR17() throws Exception {
+		ExecutorService pool = Executors.newFixedThreadPool(2);
+		try {
+			for (int round = 0; round < 10; round++) {
+				User learner = createLinkedLearner("동시" + round, "KB" + (1000 + round), "1234");
+				String path = "/api/v1/instructor/learners/" + learner.getId() + "/link";
+				Map<String, Object> body = Map.of("scenarioId", "cafe", "targets", CAFE_TARGETS,
+						"learnerIds", List.of(String.valueOf(learner.getId())));
+				CountDownLatch ready = new CountDownLatch(1);
+				Future<Integer> unlink = pool.submit(() -> {
+					ready.await();
+					return deleteJson(path, instructorSession).andReturn().getResponse().getStatus();
+				});
+				Future<Integer> assign = pool.submit(() -> {
+					ready.await();
+					return postJson("/api/v1/instructor/assignments", body, instructorSession).andReturn().getResponse().getStatus();
+				});
+				ready.countDown();
+
+				assertThat(unlink.get()).isEqualTo(204);
+				// 배정이 먼저 처리되면 201(이후 해제로 종료), 해제가 먼저면 403
+				assertThat(assign.get()).isIn(201, 403);
+				assertThat(assignmentRepository.findAll().stream()
+						.filter(a -> a.getLearner().getId().equals(learner.getId()))
+						.map(Assignment::getStatus))
+						.allMatch(s -> s == AssignmentStatus.CLOSED);
+			}
+		}
+		finally {
+			pool.shutdown();
+		}
 	}
 }

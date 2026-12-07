@@ -236,6 +236,38 @@ public class PracticeService {
 		return views.sessionView(review, scenario);
 	}
 
+	/**
+	 * 부분 복습 준비 정보 (FR-REV-01, FR-REV-02). assignmentId가 없으면 이 시나리오의 자율 연습 과제를 쓴다 (DR-07).
+	 * 아직 그 과제가 없으면 빈 목록.
+	 */
+	@Transactional(readOnly = true)
+	public PracticeViews.ReviewPlan reviewPlan(Long learnerId, String scenarioId, Long assignmentId) {
+		Assignment assignment = assignmentId != null
+				? ownOpenAssignment(learnerId, assignmentId)
+				: assignments.findBySelfPracticeKey(Assignment.selfKey(learnerId, scenarioId)).orElse(null);
+		if (assignment == null) {
+			return new PracticeViews.ReviewPlan(null, null, List.of());
+		}
+		if (scenarioId != null && !scenarioId.equals(assignment.getScenarioId())) {
+			throw ApiException.notFound("과제를 찾을 수 없어요.");
+		}
+		Scenario scenario = scenarioOf(assignment);
+		List<String> order = scenario.stepIds();
+		List<PracticeViews.ReviewPlanStep> steps = weakStepProfiles.findByAssignmentIdAndStatus(assignment.getId(), WeakStepStatus.TARGET)
+				.stream()
+				.sorted(java.util.Comparator.comparingInt(p -> order.indexOf(p.getStepId())))
+				.map(p -> new PracticeViews.ReviewPlanStep(p.getStepId(),
+						scenario.step(p.getStepId()).map(Scenario.Step::resultLabel).orElse(p.getStepId()),
+						SessionViewFactory.reasons(p), p.getConsecutiveCleanCount()))
+				.toList();
+		String original = sessions.findByAssignmentIdOrderByStartedAtDescIdDesc(assignment.getId()).stream()
+				.filter(s -> s.getStatus() == SessionStatus.COMPLETED)
+				.findFirst()
+				.map(s -> String.valueOf(s.getId()))
+				.orElse(null);
+		return new PracticeViews.ReviewPlan(String.valueOf(assignment.getId()), original, steps);
+	}
+
 	private List<String> weakStepTargets(Long assignmentId) {
 		return weakStepProfiles.findByAssignmentIdAndStatus(assignmentId, WeakStepStatus.TARGET).stream()
 				.map(WeakStepProfile::getStepId)

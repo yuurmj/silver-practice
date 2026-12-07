@@ -50,6 +50,17 @@ public final class PracticeViews {
 	public record ReviewStep(String stepId, String label, List<Reason> reasons) {
 	}
 
+	/** 지금 다시 연습할 단계 하나. consecutiveCleanCount: 뽑힌 뒤 오류·힌트 없이 이어서 해낸 횟수(2가 되면 빠진다, BR-05) */
+	public record ReviewPlanStep(String stepId, String label, List<Reason> reasons, int consecutiveCleanCount) {
+	}
+
+	/**
+	 * 부분 복습 준비 정보 (SC-06). 서버 기록 기준이라 다른 기기에서 한 연습도 반영된다.
+	 * originalSessionId: 부분 복습을 시작할 때 쓸 이 과제의 가장 최근 완료 세션. 완료한 연습이 없으면 null.
+	 */
+	public record ReviewPlan(String assignmentId, String originalSessionId, List<ReviewPlanStep> reviewSteps) {
+	}
+
 	/** 완료한 세션의 결과 (SC-05). selectionApplied=false면 따라 하기라서 복습 대상을 고르지 않은 것 (BR-06) */
 	public record SessionResult(boolean selectionApplied, List<ReviewStep> reviewSteps, List<String> selectedStepIds,
 			List<String> releasedStepIds) {

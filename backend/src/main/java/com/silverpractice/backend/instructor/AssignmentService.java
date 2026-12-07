@@ -88,6 +88,8 @@ public class AssignmentService {
 		if (rawIds.isEmpty()) {
 			throw ApiException.badRequest("LEARNERS_REQUIRED", "과제를 배정할 학습자를 고르세요.");
 		}
+		// 강사 행을 잠근 뒤에 연결을 확인한다. 같은 강사의 연결 해제와 동시에 와도 차례대로 처리된다 (BR-17)
+		User instructor = users.findByIdForUpdate(instructorId).orElseThrow();
 		List<User> learners = new ArrayList<>();
 		for (String rawId : rawIds) {
 			learners.add(access.requireLinkedLearner(instructorId, parseId(rawId)));
@@ -105,7 +107,6 @@ public class AssignmentService {
 			}
 		}
 
-		User instructor = users.findById(instructorId).orElseThrow();
 		Instant now = clock.instant();
 		List<CreatedAssignmentItem> created = learners.stream()
 				.map(l -> assignments.save(Assignment.assigned(l, instructor, scenario.id(), targets, now)))

@@ -79,7 +79,16 @@ public class InstructorLearnerService {
 	}
 
 	/** 연결 해제: 이 강사가 배정한 미완료 과제는 '종료'. 연습 기록은 지우지 않는다 (BR-17) */
+	/**
+	 * 연결 해제 (BR-17).
+	 * - 강사 행을 먼저 잠근다. 같은 강사의 과제 배정과 동시에 와도 차례대로 처리되어, 해제 직후 만들어진 과제가 '종료'를 놓치지 않는다.
+	 * - 이미 해제된 학습자에게 다시 보내면 아무것도 바꾸지 않고 성공한다(버튼 두 번 누름 대비). 연결된 적이 없으면 403.
+	 */
 	public void unlink(Long instructorId, Long learnerId) {
+		users.findByIdForUpdate(instructorId).orElseThrow();
+		if (links.findActiveInstructorLink(learnerId, instructorId).isEmpty() && links.wasUnlinked(learnerId, instructorId)) {
+			return;
+		}
 		LearnerLink link = access.requireLink(instructorId, learnerId);
 		Instant now = clock.instant();
 		link.unlink(now);
