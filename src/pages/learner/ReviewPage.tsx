@@ -25,16 +25,18 @@ export default function ReviewPage() {
   /** null이면 아직 손대지 않은 상태: 앞에서부터 3단계를 골라 둔다 */
   const [selected, setSelected] = useState<string[] | null>(null)
   const [tooMany, setTooMany] = useState(false)
+  const assignmentId = learnerId ? runs[runKey(learnerId, scenarioId)]?.assignmentId : undefined
 
   useEffect(() => {
     let cancelled = false
-    getPracticeScenario(scenarioId).then((data) => {
+    // 원래 연습이 과제였으면 그 과제의 목표값으로 판정·미리 채우기를 한다 (FR-REV-04)
+    getPracticeScenario(scenarioId, assignmentId).then((data) => {
       if (!cancelled) setScenario(data)
     })
     return () => {
       cancelled = true
     }
-  }, [scenarioId])
+  }, [scenarioId, assignmentId])
 
   if (!learnerId) return <Navigate to="/" replace />
   if (scenario === null) return <Navigate to="/home" replace />

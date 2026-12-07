@@ -32,6 +32,7 @@ function GearIcon() {
 export default function HomePage() {
   const navigate = useNavigate()
   const learnerId = useSession((s) => s.learnerId)
+  const role = useSession((s) => s.role)
   const [home, setHome] = useState<LearnerHome | null>(null)
   /** 다시 연습할 단계를 계산하려고 불러 둔 시나리오들 */
   const [scenarios, setScenarios] = useState<PracticeScenario[]>([])
@@ -53,6 +54,7 @@ export default function HomePage() {
     }
   }, [learnerId])
 
+  if (role === 'instructor') return <Navigate to="/instructor" replace />
   if (!learnerId) return <Navigate to="/" replace />
   if (!home) return null
 
