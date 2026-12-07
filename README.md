@@ -30,6 +30,14 @@ sh ./mvnw spring-boot:run   # 개발 서버
 sh ./mvnw clean verify      # 빌드
 ```
 
+강사 API는 `/api/v1/instructor`에서 제공해요. 기본 DB는 `backend/data`의 H2 파일이며, 서버를 다시 켜도 데이터를 유지해요. 접속 정보는 `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`로 설정할 수 있어요.
+
+공통 인증에서 로그인 성공 시 `HttpSession`의 `userId`에 `app_user.id`를 저장해 주세요. 강사 API는 DB에서 활성 강사 여부와 학습자 연결을 확인해요. PIN은 Spring Security의 `DelegatingPasswordEncoder` 형식으로 저장하며, PIN 재지정 시 `failed_count`와 `locked_until`을 초기화해요.
+
+학습자 서버와 공유할 테이블은 `app_user`, `instructor_link`, `assignment`, `practice_session`, `review_step`이고, 정의는 `backend/src/main/resources/schema.sql`에 있어요. 학습자 연습 서버가 세션과 복습 대상을 저장하면 강사 결과에 표시돼요. 단계별 결과는 `steps_json`의 `{stepId, label, errors, hints, elapsedMs}` 목록, 복습 사유는 `reasons_json`의 `{kind, count}` 목록으로 저장해요. 동시 배정·연결 해제는 `app_user`의 강사 행 잠금을 사용하므로 공유 데이터를 변경하는 코드도 같은 잠금 순서를 따라 주세요.
+
+[API 명세서](https://app.notion.com/p/API-42e1d3377ee08034ace2e7b3ad933fb8)
+
 ## 기술 스택
 
 Vite + React + TypeScript, react-router, zustand (프론트엔드). Java 21 + Spring Boot 4.2.0 + Maven Wrapper (백엔드).

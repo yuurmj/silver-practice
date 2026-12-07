@@ -1,0 +1,19 @@
+[
+  {
+    "id": "cafe", "title": "카페 주문",
+    "steps": [
+      {"id":"drink","label":"음료","kind":"choice","options":[{"value":"americano","label":"아메리카노"},{"value":"latte","label":"카페 라떼"}]},
+      {"id":"temperature","label":"온도","kind":"choice","options":[{"value":"hot","label":"HOT · 따뜻하게"},{"value":"ice","label":"ICE · 차갑게"}]},
+      {"id":"size","label":"크기","kind":"choice","options":[{"value":"regular","label":"보통"},{"value":"large","label":"큰 것"},{"value":"xlarge","label":"아주 큰 것"}]},
+      {"id":"place","label":"먹는 곳","kind":"choice","options":[{"value":"dine-in","label":"매장"},{"value":"take-out","label":"포장"}]}
+    ]
+  },
+  {
+    "id":"reservation","title":"식당 예약",
+    "steps":[
+      {"id":"date","label":"날짜","kind":"choice","options":[{"value":"dec-3","label":"12월 3일"},{"value":"dec-4","label":"12월 4일"},{"value":"dec-5","label":"12월 5일"}]},
+      {"id":"time","label":"시간","kind":"choice","options":[{"value":"11","label":"오전 11시"},{"value":"12","label":"오후 12시"},{"value":"18","label":"오후 6시"},{"value":"19","label":"오후 7시"}]},
+      {"id":"people","label":"인원","kind":"count","min":1,"max":10}
+    ]
+  }
+]
